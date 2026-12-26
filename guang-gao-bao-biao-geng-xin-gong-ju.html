@@ -1,0 +1,4045 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>廣告報表更新工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+color-scheme:light dark;
+--bg:#eef2f5; --surface:#ffffff; --surface2:#f6f8fa; --ink:#16222e; --muted:#5b6b7a;
+--line:#d8e0e7; --navy:#173650; --navy2:#0f2a42; --teal:#0e7a6d; --teal-d:#0a5f55;
+--amber:#b45309; --amber-bg:#fdf3e3; --red:#b3261e; --red-bg:#fdecea;
+--green-bg:#e6f4f1; --chip:#e8eff5; --shadow:0 1px 3px rgba(18,38,58,.10),0 8px 24px rgba(18,38,58,.06);
+--radius:14px;
+}
+@media (prefers-color-scheme:dark){
+:root{
+--bg:#0d141b; --surface:#16212c; --surface2:#1b2835; --ink:#e8eff5; --muted:#9db0c0;
+--line:#2b3c4c; --navy:#12304c; --navy2:#0b2438; --teal:#2bb3a1; --teal-d:#2bb3a1;
+--amber:#f0b269; --amber-bg:#3a2c16; --red:#ff9d94; --red-bg:#3d1d1a;
+--green-bg:#12332d; --chip:#22354a; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- header ---------- */
+header.top{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff}
+.top-in{max-width:1180px;margin:0 auto;padding:22px 16px 20px}
+.top h1{margin:0;font-size:clamp(22px,4.5vw,30px);font-weight:900;letter-spacing:.02em}
+.top.sub{margin:6px 0 0;color:#c6d8e8;font-size:14px}
+.privacy{display:inline-flex;align-items:center;gap:7px;margin-top:13px;background:rgba(255,255,255,.12);
+border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:500}
+.privacy svg{flex:none}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.step{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 14px 5px 6px;font-size:13px;color:#c6d8e8}
+.step b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:12px}
+.step.on{background:#fff;color:var(--navy2);font-weight:700}
+.step.on b{background:var(--teal);color:#fff}
+
+/* ---------- cards / sections ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+section.block{margin-top:18px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+.sec-head h2{margin:0;font-size:18px;font-weight:900}
+.sec-head.hint{color:var(--muted);font-size:13px}
+.pad{padding:18px}
+
+/* ---------- upload ---------- */
+.drop{border:2px dashed #9db6c9;border-radius:var(--radius);background:var(--surface2);
+padding:34px 20px;text-align:center;transition:border-color.15s,background.15s}
+@media (prefers-color-scheme:dark){.drop{border-color:#3d5a74}}
+.drop.over{border-color:var(--teal);background:var(--green-bg)}
+.drop.big{font-size:19px;font-weight:900;margin:10px 0 4px}
+.drop.small{color:var(--muted);font-size:13.5px;margin:0}
+.drop.icon{color:var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+padding:9px 20px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+font-weight:700;font-size:14.5px;text-decoration:none}
+.btn:hover{border-color:var(--teal);color:var(--teal-d)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d);color:#fff}
+.btn.small{min-height:38px;padding:6px 14px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.fmt{margin-top:16px;font-size:13px;color:var(--muted)}
+.fmt b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;justify-content:center}
+.chip{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:500}
+.chip.req{background:var(--green-bg);color:var(--teal-d);font-weight:700}
+details.paste{margin-top:14px;text-align:left}
+details.paste summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+details.paste textarea{width:100%;min-height:110px;margin-top:8px;border:1px solid var(--line);
+border-radius:10px;padding:10px 12px;background:var(--surface);font-size:13px;resize:vertical}
+details.paste.row{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- alerts ---------- */
+.alert{display:none;border-radius:12px;padding:13px 16px;margin-top:16px;font-size:14px}
+.alert.show{display:block}
+.alert.err{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.alert.warn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.alert.info{background:var(--green-bg);color:var(--teal-d);border:1px solid var(--teal)}
+.alert b{font-weight:900}
+
+/* ---------- file bar ---------- */
+.filebar{display:none;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-top:18px}
+.filebar.show{display:flex}
+.filebar.fname{font-weight:900;font-size:15.5px;word-break:break-all}
+.filebar.meta{color:var(--muted);font-size:13px}
+.filebar.spacer{flex:1}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:12px;font-weight:900;vertical-align:2px}
+.tag.sample{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.tag.ok{background:var(--green-bg);color:var(--teal-d)}
+select,input[type="search"]{min-height:40px;border:1px solid var(--line);border-radius:9px;
+background:var(--surface);padding:6px 10px;font-size:14px;max-width:100%}
+label.flabel{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--teal);
+border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi:nth-child(2){border-top-color:#2b6cb0}.kpi:nth-child(3){border-top-color:#b45309}.kpi:nth-child(4){border-top-color:#6b46c1}
+.kpi.k-label{font-size:13px;color:var(--muted);font-weight:700}
+.kpi.k-value{font-size:clamp(21px,3.4vw,28px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.25;word-break:break-all}
+.kpi.k-sub{font-size:12.5px;color:var(--muted)}
+.subkpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px}
+.subkpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.subkpi.k-label{font-size:12.5px;color:var(--muted);font-weight:700}
+.subkpi.k-value{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.insights{margin-top:12px;padding:15px 18px}
+.insights h3{margin:0 0 8px;font-size:15px;font-weight:900}
+.insights ul{margin:0;padding-left:20px}
+.insights li{margin:4px 0}
+.insights li b{font-variant-numeric:tabular-nums}
+
+/* ---------- mapping ---------- */
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.map-item{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.map-item.m-label{font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-item select{width:100%;margin-top:7px}
+.badge{font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px}
+.badge.auto{background:var(--green-bg);color:var(--teal-d)}
+.badge.miss{background:var(--amber-bg);color:var(--amber)}
+.badge.manual{background:var(--chip);color:var(--muted)}
+.map-note{margin-top:12px;font-size:13.5px;color:var(--muted)}
+.map-note.bad{color:var(--amber);font-weight:700}
+
+/* ---------- tables ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0}
+.tab{min-height:42px;padding:8px 16px;border-radius:10px 10px 0 0;border:1px solid var(--line);
+border-bottom:none;background:var(--surface2);font-weight:700;font-size:14px;color:var(--muted)}
+.tab.on{background:var(--surface);color:var(--teal-d);box-shadow:inset 0 3px 0 var(--teal)}
+.tab.n{font-size:12px;background:var(--chip);border-radius:999px;padding:0 7px;margin-left:5px}
+.table-card{border-radius:0 var(--radius) var(--radius) var(--radius)}
+.table-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}
+.table-tools.spacer{flex:1}
+.table-tools input[type="search"]{min-width:180px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:1040px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-size:14px}
+th{background:var(--surface2);font-weight:900;font-size:13px;color:var(--muted);position:sticky;top:0}
+th button{all:unset;cursor:pointer;font-weight:900;min-height:32px;display:inline-flex;align-items:center;gap:3px}
+th button:hover{color:var(--teal-d)}
+th.dim,td.dim{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1;
+min-width:170px;max-width:280px;white-space:normal;overflow-wrap:anywhere;font-weight:700}
+th.dim{background:var(--surface2);z-index:2}
+td.dim2{text-align:left;min-width:140px;max-width:240px;white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+tbody tr:hover td{background:var(--surface2)}
+tbody tr:hover td.dim{background:var(--surface2)}
+tr.total td{font-weight:900;background:var(--green-bg);border-top:2px solid var(--teal)}
+tr.total td.dim{background:var(--green-bg)}
+td.zero{color:var(--muted)}
+td.neg{color:var(--red);font-weight:700}
+.empty-table{padding:26px 18px;text-align:center;color:var(--muted)}
+
+/* ---------- PDF 確認預覽 ---------- */
+.pdf-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pdf-meta .chip{font-size:13px;padding:4px 13px}
+.pdf-warn{border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px;background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.pdf-warn.ok{background:var(--green-bg);color:var(--teal-d);border-color:var(--teal)}
+.pdf-warn ul{margin:4px 0 0;padding-left:20px}
+.pdf-warn li{margin:3px 0}
+.pdf-map{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.pdf-map .chip.miss{background:var(--amber-bg);color:var(--amber);font-weight:700}
+.pdf-grid-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+table.pdf-grid{min-width:0;width:max-content;min-width:100%}
+table.pdf-grid th,table.pdf-grid td{padding:5px 6px;text-align:left;white-space:nowrap}
+table.pdf-grid thead th{position:sticky;top:0;z-index:2;background:var(--surface2)}
+table.pdf-grid input{width:100%;min-width:104px;min-height:36px;border:1px solid transparent;border-radius:7px;
+background:transparent;padding:5px 8px;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.pdf-grid thead input{font-weight:900;min-width:118px}
+table.pdf-grid input:hover{border-color:var(--line)}
+table.pdf-grid input:focus{border-color:var(--teal);background:var(--surface);outline:none}
+table.pdf-grid input.bad{background:var(--red-bg);color:var(--red);border-color:var(--red);font-weight:700}
+.pdf-del{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--red);font-weight:900}
+.pdf-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pdf-note{margin-top:10px;font-size:13px;color:var(--muted)}
+.progress{height:10px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .15s}
+.progress-text{margin:8px 0 0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.page-list{display:grid;gap:8px;margin-top:14px;max-height:480px;overflow:auto;-webkit-overflow-scrolling:touch}
+.page-item{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;
+background:var(--surface2);padding:11px 13px;cursor:pointer}
+.page-item:has(input:checked){border-color:var(--teal);background:var(--green-bg)}
+.page-item.disabled{opacity:.55;cursor:default}
+.page-item input[type="checkbox"]{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--teal)}
+.page-item .p-title{font-weight:900;overflow-wrap:anywhere}
+.page-item .p-sub{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.merge-row{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;cursor:pointer}
+.merge-row input[type="checkbox"]{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--teal)}
+.merge-row .hint{display:block;color:var(--muted);font-size:13px}
+.bar-cell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.mini-bar{width:52px;height:7px;border-radius:99px;background:var(--chip);overflow:hidden;flex:none}
+.mini-bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+
+/* ---------- checks ---------- */
+.checks{padding:6px 18px 14px}
+.check-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.check-row:last-child{border-bottom:none}
+.check-row.c-name{font-weight:900;min-width:150px}
+.check-row.c-detail{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.check-row.c-status{margin-left:auto;font-weight:900;font-size:13.5px}
+.c-status.ok{color:var(--teal-d)}.c-status.bad{color:var(--red)}.c-status.na{color:var(--muted)}
+
+/* ---------- misc ---------- */
+.hidden{display:none!important}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap}
+#toTop{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+z-index:20;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
+background:var(--surface);box-shadow:var(--shadow);font-size:19px;display:none;place-items:center}
+#toTop.show{display:grid}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;
+background:var(--navy2);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;font-size:14px;
+transition:opacity.2s,transform.2s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px}
+
+
+/* ---------- 案子設定 / 主要分頁 ---------- */
+:root{--week-latest:#e3eefb;--remain-bg:#fff0a6;--remain-ink:#5c4a00;--ctr-bg:#e7e1fb;--ctr-ink:#3d2c7a;--taxed-bg:#f2f5f8;--start-accent:#c62828}
+@media (prefers-color-scheme:dark){
+:root{--week-latest:#1d3350;--remain-bg:#5a4a12;--remain-ink:#ffe98a;--ctr-bg:#3a2f66;--ctr-ink:#d9d0ff;--taxed-bg:#1b2835;--start-accent:#ff9d94}
+}
+.setup-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px}
+.setup-grid label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+.setup-grid input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--surface);
+padding:7px 10px;font-size:15px;font-variant-numeric:tabular-nums;width:100%}
+.setup-grid .unit{display:flex;align-items:center;gap:6px}
+.setup-grid .unit input{flex:1;min-width:0}
+.setup-note{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.setup-note b{color:var(--ink);font-variant-numeric:tabular-nums}
+.main-tabs{display:flex;gap:8px;margin-top:18px}
+.main-tab{flex:1;min-height:52px;border:1px solid var(--line);border-radius:12px 12px 0 0;border-bottom:none;
+background:var(--surface2);font-size:17px;font-weight:900;color:var(--muted);padding:10px}
+.main-tab.on{background:var(--surface);color:var(--teal-d);box-shadow:inset 0 4px 0 var(--teal)}
+.main-panel{border-radius:0 0 var(--radius) var(--radius);padding:18px}
+.panel-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.panel-tools .spacer{flex:1}
+.panel-summary{font-size:14px;color:var(--muted)}
+.panel-summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---------- 每週花費表（照同事格式） ---------- */
+.spend-title{text-align:center;font-size:clamp(20px,4vw,26px);font-weight:900;margin:2px 0 4px;letter-spacing:.02em}
+.spend-title .start-part{color:var(--start-accent)}
+.spend-sub{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.weeks{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.week-card{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.week-card.latest{border-color:#8fb4dd}
+table.week-table{min-width:0;width:100%;border-collapse:collapse}
+table.week-table th,table.week-table td{padding:7px 9px;text-align:center;white-space:nowrap;
+border-bottom:1px solid var(--line);font-size:14.5px;position:static}
+table.week-table thead th{background:#d9ead9;color:var(--ink);font-size:13px}
+@media (prefers-color-scheme:dark){table.week-table thead th{background:#23402f}}
+table.week-table tr.week-range th{background:var(--surface2);font-size:16px;font-weight:900;padding:9px}
+.week-card.latest table.week-table tr.week-range th{background:var(--week-latest)}
+.week-card.latest table.week-table tbody td{background:color-mix(in srgb,var(--week-latest) 45%,var(--surface))}
+table.week-table td.taxed,table.week-table th.taxed{background:var(--taxed-bg);font-variant-numeric:tabular-nums}
+.week-card.latest table.week-table td.taxed{background:color-mix(in srgb,var(--week-latest) 70%,var(--surface))}
+.latest-tag{display:inline-block;background:#2b6cb0;color:#fff;border-radius:999px;
+font-size:11px;font-weight:900;padding:1px 8px;margin-left:7px;vertical-align:2px}
+.daily-input{width:92px;min-height:36px;border:1px solid transparent;border-radius:7px;background:transparent;
+text-align:right;padding:4px 7px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.daily-input:hover{border-color:var(--line);background:var(--surface)}
+.daily-input:focus{border-color:var(--teal);background:var(--surface);outline:none}
+.nt-prefix{color:var(--muted);font-size:13px}
+.day-tag{display:block;font-size:11px;font-weight:700;line-height:1.2}
+.day-tag.missing{color:var(--amber)}
+.day-tag.edited{color:var(--teal-d)}
+tr.before-start td{color:var(--muted)}
+table.week-table tr.sum-row td{font-weight:900;border-top:2px solid var(--line);font-variant-numeric:tabular-nums}
+table.week-table tr.foot-row td{font-variant-numeric:tabular-nums}
+table.week-table td.foot-label{text-align:left;font-weight:700;padding-left:14px}
+table.week-table tr.remain-row td{background:var(--remain-bg);color:var(--remain-ink);font-weight:900;font-size:16px}
+table.week-table tr.remain-row td.over{color:var(--red)}
+.spend-note{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.spend-note .warn{color:var(--amber);font-weight:700}
+
+/* ---------- 素材表現卡 ---------- */
+.mat-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:6px}
+.mat-controls label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+.mat-controls select,.mat-controls input[type="date"]{min-height:42px}
+.mat-note{font-size:13px;color:var(--muted);margin:8px 0 14px}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.mat-card{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);
+display:flex;flex-direction:column}
+.mat-img{position:relative;aspect-ratio:4/5;background:var(--surface2);cursor:pointer;
+display:grid;place-items:center;overflow:hidden}
+.mat-img img{width:100%;height:100%;object-fit:contain;display:block}
+.mat-img.over{outline:3px dashed var(--teal);outline-offset:-6px;background:var(--green-bg)}
+.mat-placeholder{text-align:center;padding:20px 16px;color:var(--muted)}
+.mat-placeholder .ph-name{font-size:17px;font-weight:900;color:var(--ink);overflow-wrap:anywhere;margin-bottom:10px}
+.mat-placeholder .ph-hint{font-size:13px;line-height:1.6}
+.mat-img-actions{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.mat-img-actions button{min-height:34px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);
+background:var(--surface);font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.mat-name{font-weight:900;font-size:15px;padding:11px 13px 3px;overflow-wrap:anywhere;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+table.mat-table{min-width:0;width:100%;border-collapse:collapse;margin-top:6px}
+table.mat-table td{padding:7px 13px;border-top:1px solid var(--line);font-size:14.5px;position:static;white-space:nowrap}
+table.mat-table td.k{text-align:left;color:var(--muted);font-weight:700;width:42%}
+table.mat-table td.v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+table.mat-table tr.ctr-row td{background:var(--ctr-bg);color:var(--ctr-ink);font-weight:900;font-size:16px}
+table.mat-table tr.ctr-row td.k{color:var(--ctr-ink)}
+
+/* ---------- 進階分析 ---------- */
+details.advanced{margin-top:22px}
+details.advanced>summary{cursor:pointer;list-style:none;min-height:50px;display:flex;align-items:center;gap:10px;
+background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;
+font-size:16px;font-weight:900;box-shadow:var(--shadow)}
+details.advanced>summary::-webkit-details-marker{display:none}
+details.advanced>summary .adv-hint{font-size:13px;font-weight:500;color:var(--muted)}
+details.advanced>summary .adv-arrow{margin-left:auto;color:var(--muted);transition:transform .15s}
+details.advanced[open]>summary .adv-arrow{transform:rotate(180deg)}
+
+/* ---------- 試算表網址 / 更新手填區 ---------- */
+.sheet-url-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:18px;text-align:left}
+.sheet-url-row label{flex:1 1 320px;display:flex;flex-direction:column;gap:5px;
+font-size:13px;font-weight:700;color:var(--muted)}
+.sheet-url-row input{min-height:44px;border:1px solid var(--line);border-radius:9px;
+background:var(--surface);padding:8px 11px;font-size:14px;width:100%}
+.sheet-url-row .btn{min-height:44px}
+.sheet-url-status{font-size:13px;margin-top:7px;text-align:left}
+.sheet-url-status.ok{color:var(--teal-d);font-weight:700}
+.sheet-url-status.bad{color:var(--amber);font-weight:700}
+.weekly-hint{margin-top:14px;font-size:13.5px;background:var(--amber-bg);color:var(--amber);
+border:1px solid var(--amber);border-radius:10px;padding:10px 14px;text-align:left}
+.hf-intro{font-size:14.5px;margin:0 0 6px}
+.hf-intro b{font-weight:900}
+.hf-steps{margin:12px 0 4px;padding-left:22px}
+.hf-steps li{margin:5px 0}
+.hf-block{margin-top:20px}
+.hf-block h3{margin:0 0 4px;font-size:16px;font-weight:900}
+.hf-meta{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.hf-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hf-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hf-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;-webkit-overflow-scrolling:touch}
+table.hf-table{min-width:700px;width:100%}
+table.hf-table th,table.hf-table td{padding:8px 11px;font-size:13.5px;position:static}
+table.hf-table td.left,table.hf-table th.left{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:130px}
+.hf-period{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.hf-period label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+.hf-period input[type="date"]{min-height:42px;border:1px solid var(--line);border-radius:9px;
+background:var(--surface);padding:6px 10px;font-size:14px}
+.hf-empty{border:1px dashed var(--line);border-radius:11px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
+.btn.copied{background:var(--green-bg);border-color:var(--teal);color:var(--teal-d)}
+a.btn.disabled{opacity:.45;pointer-events:none}
+
+@media (max-width:900px){
+.setup-grid{grid-template-columns:1fr 1fr}
+.weeks{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+.main-panel{padding:14px 12px}
+.main-tab{font-size:14.5px;min-height:48px;padding:8px 4px}
+.sheet-url-row .btn{flex:1 1 100%}
+.hf-actions .btn{flex:1 1 100%}
+.setup-grid{grid-template-columns:1fr 1fr}
+.setup-grid label:first-child{grid-column:1/-1}
+.mat-grid{grid-template-columns:1fr}
+.mat-img{aspect-ratio:1/1}
+.daily-input{width:84px}
+table.week-table th,table.week-table td{padding:6px 5px;font-size:13.5px}
+.panel-tools .btn{flex:1 1 auto}
+}
+
+@media (max-width:900px){
+.kpis{grid-template-columns:repeat(2,1fr)}
+.subkpis{grid-template-columns:repeat(3,1fr)}
+.map-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+.wrap{padding:0 12px 48px}
+.top-in{padding:18px 12px 16px}
+.pad{padding:14px}
+.subkpis{grid-template-columns:repeat(2,1fr)}
+.map-grid{grid-template-columns:1fr}
+.drop{padding:26px 14px}
+.drop .actions .btn{flex:1 1 100%}
+.result-actions .btn{flex:1 1 100%}
+.pdf-actions .btn{flex:1 1 100%}
+.pdf-grid-wrap{max-height:60vh}
+.tab{padding:8px 12px;font-size:13.5px}
+.check-row.c-status{margin-left:0}
+th.dim,td.dim{min-width:140px;max-width:190px}
+}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.toast,.drop,.progress i{transition:none}
+}
+@media print{
+.drop,.tabs,.table-tools,#toTop,.result-actions,.steps{display:none!important}
+body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="top-in">
+<h1>廣告報表更新工具</h1>
+<p class="sub">上傳廣代一週 PDF、貼上你的試算表網址，整理成可以直接貼進「手填區」的每日與素材資料，也能看每週花費表和素材表現。</p>
+<span class="privacy">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+報表與網址只在這台裝置的瀏覽器裡使用，不會保存
+</span>
+<div class="steps" aria-hidden="true">
+<span class="step on" id="step1"><b>1</b>上傳一週 PDF＋貼網址</span>
+<span class="step" id="step2"><b>2</b>確認案子與數字</span>
+<span class="step" id="step3"><b>3</b>複製到手填區</span>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+
+<!-- 上傳 -->
+<section class="block" id="uploadSection">
+<div class="drop" id="dropZone">
+<div class="icon" aria-hidden="true">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
+</div>
+<p class="big">把一週的廣代 PDF 拖到這裡，或點下面按鈕選擇</p>
+<p class="small">一頁一個案子的章節 PDF 會同時讀每日表和廣告名稱表：每日資料排成每日手填格式，素材排成素材手填格式，確認後複製貼上即可。也可以上傳 CSV 或 Excel。</p>
+<div class="actions">
+<button class="btn primary" id="pickBtn" type="button">選擇報表檔案</button>
+<button class="btn" id="sampleBtn" type="button">先用範例資料試操作</button>
+<button class="btn" id="templateBtn" type="button">下載欄位範本</button>
+</div>
+<div class="sheet-url-row">
+<label>你的試算表網址（更新手填區時開啟用，可先貼）
+<input type="url" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" inputmode="url" aria-label="你的試算表網址">
+</label>
+<a class="btn disabled" id="openSheetBtnTop" href="#" target="_blank" rel="noopener">開啟試算表</a>
+</div>
+<p class="sheet-url-status" id="sheetUrlStatusTop" aria-live="polite"></p>
+<p class="weekly-hint"><b>一週一份才完整：</b>廣代 PDF 的每日表只顯示前 8 列。下載前先把日期篩成一週（週一到週日），每日資料才不會被切掉；一次下載一個月會缺後面的日期。</p>
+<input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.tsv,.txt,.pdf,application/pdf" class="hidden" aria-label="選擇報表檔案">
+<p class="fmt">支援格式：<b>CSV</b>、<b>Excel（.xlsx）</b>、<b>舊版 Excel（.xls）</b>、<b>PDF（上限 300 MB）</b>。PDF 只逐頁讀文字、不處理圖片，可能讀錯欄位或數字，試算表檔較準；不同活動或不同頁的表不會自動加總，整理前會先讓你確認讀到的資料。</p>
+<p class="fmt" style="margin-top:14px">建議欄位（有就自動辨識，缺的會提醒）：</p>
+<div class="chips" aria-label="建議欄位">
+<span class="chip req">日期</span><span class="chip req">花費</span>
+<span class="chip req">廣告名稱／素材</span><span class="chip req">曝光</span>
+<span class="chip req">連結點擊</span><span class="chip">廣告活動</span>
+<span class="chip">廣告組合／受眾</span><span class="chip">版位</span>
+<span class="chip">觸及</span><span class="chip">加入購物車</span>
+<span class="chip">購買</span><span class="chip">業績／購買價值</span>
+</div>
+<details class="paste">
+<summary>或直接貼上表格資料（從試算表複製貼上也可以）</summary>
+<textarea id="pasteArea" placeholder="把含欄位標題的表格貼在這裡，第一列要是欄位名稱。" aria-label="貼上表格資料"></textarea>
+<div class="row">
+<button class="btn primary small" id="pasteBtn" type="button">用貼上的資料整理</button>
+</div>
+</details>
+</div>
+<div class="alert err" id="errorBox" role="alert"></div>
+</section>
+
+<!-- PDF 逐頁掃描與頁面選擇 -->
+<section class="block hidden" id="pdfJob" aria-label="選擇要整理的 PDF 頁面">
+<div class="sec-head"><h2 id="pdfJobTitle">正在掃描 PDF</h2><span class="hint" id="pdfJobHint">只逐頁讀取文字與位置，不渲染、不解碼圖片，也不會上傳或保存。</span></div>
+<div class="card pad">
+<div class="pdf-meta" id="pdfJobMeta"></div>
+<div class="progress" role="progressbar" aria-label="PDF 處理進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pdfProgressWrap"><i id="pdfProgressBar"></i></div>
+<p class="progress-text" id="pdfProgressText" aria-live="polite"></p>
+<div class="pdf-warn hidden" id="pdfJobWarn" role="alert"></div>
+<div class="page-list hidden" id="pdfPageList" aria-label="PDF 頁面清單"></div>
+<label class="merge-row hidden" id="pdfMergeWrap">
+<input type="checkbox" id="pdfMergeCheck">
+<span>所選頁面是同一張表跨頁，合併相同欄位的表
+<span class="hint">預設不合併：不同活動或不同頁的表會分開整理，不會加總在一起。</span></span>
+</label>
+<div class="pdf-actions">
+<button class="btn primary hidden" id="pdfParseBtn" type="button">解析勾選的頁面</button>
+<button class="btn primary hidden" id="pdfContinueBtn" type="button">了解風險，繼續掃描</button>
+<button class="btn small hidden" id="pdfSelectAllBtn" type="button">全選有表格的頁</button>
+<button class="btn small hidden" id="pdfSelectNoneBtn" type="button">清除勾選</button>
+<button class="btn" id="pdfJobCancelBtn" type="button">取消</button>
+</div>
+</div>
+</section>
+
+<!-- PDF 確認預覽 -->
+<section class="block hidden" id="pdfPreview" aria-label="請確認讀到的資料">
+<div class="sec-head"><h2>請確認讀到的資料</h2><span class="hint">PDF 版面容易讀錯，請核對欄位與數字，可直接點格子修改；確認後才會整理成表。</span></div>
+<div class="card pad">
+<div class="pdf-meta" id="pdfMeta"></div>
+<div class="pdf-warn ok hidden" id="pdfPairNote" role="status"></div>
+<label class="flabel hidden" id="pdfTableWrap"><span id="pdfTableLabel">這份 PDF 讀到多張表，請選要整理的那一張（不同表不會加在一起，避免重複計算）</span>
+<select id="pdfTableSelect" aria-label="選擇要整理的表格"></select>
+</label>
+<div class="pdf-map" id="pdfMapping" aria-label="欄位對應"></div>
+<div class="pdf-warn" id="pdfWarnings" role="alert"></div>
+<div class="pdf-grid-wrap" id="pdfGridWrap"></div>
+<p class="pdf-note" id="pdfGridNote"></p>
+<div class="pdf-actions">
+<button class="btn primary" id="pdfConfirmBtn" type="button">確認無誤，開始整理</button>
+<button class="btn" id="pdfCancelBtn" type="button">取消，換一份檔案</button>
+</div>
+</div>
+</section>
+
+<!-- 檔案資訊 -->
+<div class="card filebar" id="fileBar">
+<div>
+<div class="fname" id="fileName">—</div>
+<div class="meta" id="fileMeta">—</div>
+</div>
+<span class="tag sample hidden" id="sampleTag">範例資料</span>
+<div class="spacer"></div>
+<label class="flabel hidden" id="sheetWrap">工作表
+<select id="sheetSelect" aria-label="選擇工作表"></select>
+</label>
+<label class="flabel hidden" id="campaignWrap">廣告活動
+<select id="campaignSelect" aria-label="選擇廣告活動"></select>
+</label>
+<button class="btn small" id="clearBtn" type="button">清除，換一份報表</button>
+</div>
+
+<!-- 結果 -->
+<div id="results" class="hidden">
+
+<!-- 案子設定 -->
+<section class="block" aria-label="確認案子與預算">
+<div class="sec-head"><h2>確認案子與預算</h2><span class="hint">工具已先自動填好，改任何一格，下面的表立刻重算。</span></div>
+<div class="card pad">
+<div class="setup-grid">
+<label>案子名稱
+<input type="text" id="caseNameInput" placeholder="例：春季新品推廣案" autocomplete="off" aria-label="案子名稱">
+</label>
+<label>廣告開始日
+<input type="date" id="startDateInput" aria-label="廣告開始日">
+</label>
+<label>總預算（未稅，元）
+<input type="number" id="budgetInput" min="0" step="1" inputmode="numeric" placeholder="例：50000" aria-label="總預算（未稅，元）">
+</label>
+<label>服務費（%）
+<span class="unit"><input type="number" id="serviceRateInput" min="0" step="0.1" inputmode="decimal" value="0" placeholder="例：10" aria-label="服務費百分比"><span>%</span></span>
+</label>
+<label>稅（%）
+<span class="unit"><input type="number" id="taxRateInput" min="0" step="0.1" inputmode="decimal" value="5" aria-label="稅百分比"><span>%</span></span>
+</label>
+</div>
+<p class="setup-note" id="multiplierText"></p>
+</div>
+</section>
+
+<!-- 主要結果：每週花費 / 素材表現 -->
+<div class="main-tabs" role="tablist" aria-label="主要結果">
+<button type="button" role="tab" class="main-tab on" id="mainTabSpend" data-main-tab="spend" aria-selected="true">每週廣告花費</button>
+<button type="button" role="tab" class="main-tab" id="mainTabMaterials" data-main-tab="materials" aria-selected="false">素材表現</button>
+<button type="button" role="tab" class="main-tab" id="mainTabHandfill" data-main-tab="handfill" aria-selected="false">更新手填區</button>
+</div>
+
+<section class="card main-panel" id="spendPanel" aria-label="每週廣告花費表">
+<div class="panel-tools">
+<span class="panel-summary" id="spendSummary"></span>
+<div class="spacer"></div>
+<button class="btn small hidden" id="resetEditsBtn" type="button">還原手動修改</button>
+<button class="btn small" id="copySpendBtn" type="button">複製成試算表格式</button>
+<button class="btn primary small" id="downloadSpendBtn" type="button">下載 CSV</button>
+</div>
+<h3 class="spend-title" id="spendTitle">廣告花費</h3>
+<p class="spend-sub" id="spendSub"></p>
+<div class="weeks" id="weeksWrap"></div>
+<p class="spend-note" id="spendNote"></p>
+</section>
+
+<section class="card main-panel hidden" id="materialsPanel" aria-label="素材表現卡">
+<div class="mat-controls">
+<label>日期區間
+<select id="matPreset" aria-label="素材日期區間"></select>
+</label>
+<label>開始日
+<input type="date" id="matFrom" aria-label="素材區間開始日">
+</label>
+<label>結束日
+<input type="date" id="matTo" aria-label="素材區間結束日">
+</label>
+<label>排序
+<select id="matSort" aria-label="素材排序">
+<option value="ctr">依 CTR 高到低</option>
+<option value="impressions">依曝光高到低</option>
+<option value="clicks">依點擊高到低</option>
+<option value="name">依素材名稱</option>
+</select>
+</label>
+<button class="btn small" id="bulkImageBtn" type="button">一次選多張截圖，依序配到素材卡</button>
+<button class="btn small" id="copyMatBtn" type="button">複製素材數據</button>
+<input type="file" id="bulkImageInput" accept="image/*" multiple class="hidden" aria-label="一次選擇多張素材截圖">
+<input type="file" id="matImageInput" accept="image/*" class="hidden" aria-label="選擇素材截圖">
+</div>
+<p class="mat-note" id="matNote">點素材卡上方圖片區可以上傳截圖，也可以把圖片拖進去、或點選卡片後貼上。截圖只在這台裝置的瀏覽器裡顯示，不會上傳或保存；重新整理後就會消失。</p>
+<div class="mat-grid" id="matGrid"></div>
+</section>
+
+<section class="card main-panel hidden" id="handfillPanel" aria-label="更新到試算表手填區">
+<h3 class="spend-title" style="text-align:left">更新到試算表「手填區」</h3>
+<p class="hf-intro">下面兩份資料已依手填區欄位排好：<b>每日</b>是「日期／案子／花費（未稅）／業績／曝光／點擊／購買／備註」，<b>素材</b>是「期間起／期間迄／案子／素材名稱／曝光／點擊／CTR／備註」。</p>
+<p class="hf-intro">這個工具沒有你的 Google 帳號授權，<b>不能直接寫進試算表</b>，所以最後一步是複製貼上：複製後到手填區的空白列貼上，總覽和案子頁就會自己更新。貼上前先確認案子名稱和試算表裡一致；如果是新案子，先在試算表新增這個案子，再貼資料。</p>
+<div class="sheet-url-row">
+<label>你的試算表網址
+<input type="url" id="sheetUrlInput2" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" inputmode="url" aria-label="你的試算表網址（手填區）">
+</label>
+<a class="btn primary disabled" id="openSheetBtn" href="#" target="_blank" rel="noopener">開啟試算表</a>
+</div>
+<p class="sheet-url-status" id="sheetUrlStatus" aria-live="polite"></p>
+<ol class="hf-steps">
+<li>按「複製每日手填資料」，到試算表「手填區」每日區的第一列空白列、第一欄貼上（複製內容不含標題列）。</li>
+<li>再按「複製素材手填資料」，到素材區的第一列空白列、第一欄貼上。</li>
+<li>回到週報總覽切到這一週，確認花費和素材有進來；若手填區已有相同日期和案子的舊資料，先刪掉舊的再貼，避免重複計算。</li>
+</ol>
+<div class="pdf-warn hidden" id="hfWarnings" role="alert"></div>
+
+<div class="hf-block">
+<h3>每日手填資料</h3>
+<p class="hf-meta" id="hfDailyMeta"></p>
+<div id="hfDailyWrap"></div>
+<div class="hf-actions">
+<button class="btn primary" id="copyDailyBtn" type="button">複製每日手填資料</button>
+<button class="btn" id="downloadDailyBtn" type="button">下載每日 CSV</button>
+</div>
+</div>
+
+<div class="hf-block">
+<h3>素材手填資料</h3>
+<div class="hf-period">
+<label>期間起<input type="date" id="hfFrom" aria-label="素材期間開始日"></label>
+<label>期間迄<input type="date" id="hfTo" aria-label="素材期間結束日"></label>
+</div>
+<p class="hf-meta" id="hfMatMeta"></p>
+<div id="hfMatWrap"></div>
+<div class="hf-actions">
+<button class="btn primary" id="copyMatHandfillBtn" type="button">複製素材手填資料</button>
+<button class="btn" id="downloadMatHandfillBtn" type="button">下載素材 CSV</button>
+</div>
+</div>
+</section>
+
+<details class="advanced" id="advancedDetails">
+<summary>進階分析<span class="adv-hint">整檔總覽、受眾、版位、交叉表、加總檢查、欄位對應</span><span class="adv-arrow" aria-hidden="true">▾</span></summary>
+
+<section class="block" aria-label="整檔總覽">
+<div class="sec-head"><h2>整檔總覽</h2><span class="hint" id="overviewHint"></span></div>
+<div class="kpis" id="kpis"></div>
+<div class="subkpis" id="subKpis"></div>
+<div class="card insights" id="insightsCard">
+<h3>重點</h3>
+<ul id="insights"></ul>
+</div>
+</section>
+
+<section class="block" aria-label="欄位對應">
+<div class="sec-head"><h2>欄位對應</h2><span class="hint">自動辨識有誤時，直接改下拉選單，結果會立刻重算。</span></div>
+<div class="card pad">
+<div class="map-grid" id="mapGrid"></div>
+<p class="map-note" id="mapNote"></p>
+</div>
+</section>
+
+<section class="block" aria-label="整理結果表">
+<div class="sec-head"><h2>整理結果</h2><span class="hint">點欄位標題可排序；表格可左右滑動。</span></div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="card table-card">
+<div class="table-tools">
+<input type="search" id="tableSearch" placeholder="篩選關鍵字（素材、受眾、版位…）" aria-label="篩選目前表格">
+<span class="hint" id="tableCount" style="color:var(--muted);font-size:13px"></span>
+<div class="spacer"></div>
+<div class="result-actions">
+<button class="btn primary small" id="downloadBtn" type="button">下載進階分析（CSV）</button>
+<button class="btn small" id="copyBtn" type="button">複製摘要</button>
+</div>
+</div>
+<div class="tscroll" id="tableWrap"></div>
+</div>
+</section>
+
+<section class="block" aria-label="加總檢查">
+<div class="sec-head"><h2>加總檢查</h2><span class="hint">各表加總有沒有對回整檔，一眼看完。</span></div>
+<div class="card checks" id="checks"></div>
+</section>
+</details>
+
+</div>
+
+<footer>重新整理頁面後，上傳的資料就會清除。</footer>
+</main>
+
+<button id="toTop" type="button" aria-label="回到上方">↑</button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+廣告報表更新工具 — 全部在瀏覽器本機解析與計算，不保存資料
+============================================================ */
+var $ = function(id){ return document.getElementById(id);};
+
+/* ---------- 欄位定義與別名 ---------- */
+var FIELDS = [
+{key:"date", label:"日期", kind:"dim", aliases:["日期","報告開始日期","報表日期","開始日期","投放日期","廣告投放日期","date","day","reporting starts","starts","report date"]},
+{key:"campaign", label:"廣告活動", kind:"dim", aliases:["廣告活動名稱","活動名稱","廣告活動","campaign name","campaign"]},
+{key:"audience", label:"廣告組合／受眾", kind:"dim", aliases:["廣告組合名稱","廣告組合","受眾名稱","受眾","廣告群組名稱","廣告群組","ad set name","adset name","ad group name","ad group","audience","ad set"]},
+{key:"material", label:"廣告名稱／素材", kind:"dim", aliases:["廣告名稱","素材名稱","素材","廣告素材","ad name","creative name","ad"]},
+{key:"placement", label:"版位", kind:"dim", aliases:["版位名稱","廣告版位","版位","展示位置","placement","publisher platform"]},
+{key:"spend", label:"花費", kind:"metric", aliases:["花費金額","金額花費","廣告花費","花費","費用","成本","amount spent (twd)","amount spent","spend","cost"]},
+{key:"impressions",label:"曝光", kind:"metric", aliases:["曝光次數","曝光","impressions"]},
+{key:"reach", label:"觸及", kind:"metric", aliases:["觸及人數","觸及","reach"]},
+{key:"clicks", label:"連結點擊", kind:"metric", aliases:["連結點擊次數","連結點擊","出站點擊次數","出站點擊","點擊次數","點擊","link clicks","outbound clicks","clicks"]},
+{key:"addToCart", label:"加入購物車", kind:"metric", aliases:["加入購物車次數","加入購物車","website adds to cart","adds to cart","add to cart","addtocart"]},
+{key:"purchases", label:"購買", kind:"metric", aliases:["購買次數","購買","訂單數","訂單","轉換次數","轉換","website purchases","purchases","conversions","orders"]},
+{key:"revenue", label:"業績／購買價值", kind:"metric", aliases:["購買轉換價值","購買轉換值","購買價值","轉換價值","轉換值","業績","營收","收入","website purchase value","purchase value","conversion value","revenue"]}
+];
+var METRICS = ["spend","impressions","reach","clicks","addToCart","purchases","revenue"];
+var FIELD_BY_KEY = {};
+FIELDS.forEach(function(f){ FIELD_BY_KEY[f.key]=f;});
+
+var PLACEMENT_NAMES = {
+"facebook_feed":"臉書動態牆","facebook feed":"臉書動態牆","feed":"動態牆",
+"facebook_stories":"臉書限時動態","facebook_reels":"臉書短影音","facebook_search":"臉書搜尋",
+"facebook_marketplace":"臉書市集","facebook_video_feeds":"臉書影片動態",
+"facebook_instream_video":"臉書插播影片","facebook_right_hand_column":"臉書右側欄",
+"instagram_feed":"IG 動態牆","instagram feed":"IG 動態牆",
+"instagram_stories":"IG 限時動態","instagram_reels":"IG 短影音",
+"instagram_explore":"IG 探索","instagram_profile_feed":"IG 個人檔案",
+"instagram_search":"IG 搜尋","audience_network":"聯播網",
+"messenger_inbox":"訊息收件匣","messenger_stories":"訊息限時動態",
+"threads_feed":"Threads 動態牆","threads":"Threads"
+};
+
+/* ---------- 狀態（只存在記憶體） ---------- */
+var state = {
+fileName:"", isSample:false,
+sheets:{}, sheetNames:[], sheetName:"",
+headers:[], rows:[], totalRow:null, excludedRows:0, headerRowIndex:0,
+mapping:{}, autoMapping:{},
+campaignFilter:"__ALL__",
+activeTab:"audience",
+sort:{}, search:"",
+pdf:null, pdfJob:null, sourceKind:"", sourceDetail:"",
+caseName:"", caseNameManual:false, startDate:"", startManual:false, budget:null,
+serviceRate:0, taxRate:5, dailyEdits:{}, materialImages:{},
+materialRange:{preset:"all",from:"",to:""}, materialSort:"ctr", mainTab:"spend",
+dataMinDate:null, dataMaxDate:null,
+sheetUrl:"", pdfMaterialTable:null, handfillFrom:"", handfillTo:"",
+copiedDaily:false, copiedMat:false
+};
+var TABLES = [
+{key:"material", label:"素材表", dims:["material"]},
+{key:"audience", label:"受眾表", dims:["audience"]},
+{key:"placement", label:"版位表", dims:["placement"]},
+{key:"week", label:"每週表", dims:["week"]},
+{key:"matAud", label:"素材 × 受眾", dims:["material","audience"]},
+{key:"matPlace", label:"素材 × 版位", dims:["material","placement"]}
+];
+
+/* ---------- 小工具 ---------- */
+function esc(s){
+return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+function normHeader(s){
+return String(s==null?"":s).toLowerCase().replace(/[\s_\-（）()\[\]：:／/、，,．.]/g,"");
+}
+function parseNumber(v){
+if(v==null) return null;
+if(typeof v==="number") return isFinite(v)?v:null;
+var s=String(v).trim();
+if(!s||s==="—"||s==="-"||s==="–"||s==="N/A"||s==="n/a") return null;
+var neg=false;
+if(/^\(.*\)$/.test(s)){ neg=true; s=s.slice(1,-1);}
+s=s.replace(/NT\$|TWD|USD|\$|元|,/gi,"").replace(/%$/,"").trim();
+if(!s) return null;
+var n=Number(s);
+if(!isFinite(n)) return null;
+return neg?-n:n;
+}
+function fmtInt(n){
+if(n==null||!isFinite(n)) return "—";
+return Math.round(n).toLocaleString("en-US");
+}
+function fmtMoney(n){
+if(n==null||!isFinite(n)) return "—";
+var r=Math.round(n*100)/100;
+return r.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+function fmtRatio(n){
+if(n==null||!isFinite(n)) return "—";
+return n.toFixed(2);
+}
+function fmtPct(n){
+if(n==null||!isFinite(n)) return "—";
+return (n*100).toFixed(1)+"%";
+}
+function toast(msg){
+var t=$("toast"); t.textContent=msg; t.classList.add("show");
+clearTimeout(t._timer); t._timer=setTimeout(function(){ t.classList.remove("show");},2600);
+}
+function showError(html){
+var b=$("errorBox"); b.className="alert err show"; b.innerHTML=html;
+b.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function showStatus(html){
+var b=$("errorBox"); b.className="alert info show"; b.innerHTML=html;
+}
+function clearError(){ var b=$("errorBox"); b.className="alert err"; b.innerHTML="";}
+
+/* ---------- 日期 ---------- */
+function parseDate(v){
+  if(v==null) return null;
+  if(v instanceof Date) return isNaN(v)?null:new Date(v.getFullYear(),v.getMonth(),v.getDate());
+  if(typeof v==="number"){
+    if(v>20000 && v<80000){
+      var d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*86400000);
+      return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+    }
+    return null;
+  }
+  var s=String(v).trim();
+  if(!s) return null;
+  var range=s.match(/^(\d{4}[-/]\d{1,2}[-/]\d{1,2})\s*[-~～至]\s*\d{4}[-/]\d{1,2}[-/]\d{1,2}$/);
+  if(range) s=range[1];
+  var m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if(m) return validDate(+m[1],+m[2],+m[3]);
+  m=s.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if(m) return validDate(+m[1],+m[2],+m[3]);
+  m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if(m){
+    if(+m[1]>12 && +m[2]<=12) return validDate(+m[3],+m[2],+m[1]);
+    return validDate(+m[3],+m[1],+m[2]);
+  }
+  m=s.match(/^(\d{8})$/);
+  if(m) return validDate(+s.slice(0,4),+s.slice(4,6),+s.slice(6,8));
+  var n=Number(s);
+  if(isFinite(n) && n>20000 && n<80000) return parseDate(n);
+  return null;
+}
+function validDate(y,mo,d){
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return null;
+  return dt;
+}
+function fmtDate(d){
+  if(!d) return "—";
+  return d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");
+}
+function mondayOf(d){
+  var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  x.setDate(x.getDate()-((x.getDay()+6)%7));
+  return x;
+}
+function weekLabel(mon){
+  var sun=new Date(mon); sun.setDate(sun.getDate()+6);
+  return fmtDate(mon)+"（一）– "+fmtDate(sun)+"（日）";
+}
+
+/* ---------- CSV / 文字解析 ---------- */
+function decodeText(buf){
+  var bytes=new Uint8Array(buf);
+  try{ return new TextDecoder("utf-8",{fatal:true}).decode(bytes); }
+  catch(e){
+    try{ return new TextDecoder("big5").decode(bytes); }
+    catch(e2){ return new TextDecoder("utf-8").decode(bytes); }
+  }
+}
+function parseDelimited(text){
+  text=text.replace(/^\uFEFF/,"");
+  var sample=text.split(/\r?\n/).slice(0,5).join("\n");
+  var counts={",":0,"\t":0,";":0};
+  var inQ=false;
+  for(var i=0;i<sample.length;i++){
+    var c=sample[i];
+    if(c==='"') inQ=!inQ;
+    else if(!inQ && counts.hasOwnProperty(c)) counts[c]++;
+  }
+  var delim=",",best=-1;
+  for(var k in counts){ if(counts[k]>best){ best=counts[k]; delim=k; } }
+  var rows=[],row=[],cell="",quoted=false;
+  for(var j=0;j<text.length;j++){
+    var ch=text[j];
+    if(quoted){
+      if(ch==='"'){
+        if(text[j+1]==='"'){ cell+='"'; j++; }
+        else quoted=false;
+      }else cell+=ch;
+    }else if(ch==='"' && cell===""){
+      quoted=true;
+    }else if(ch===delim){
+      row.push(cell); cell="";
+    }else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r" && text[j+1]==="\n") j++;
+      row.push(cell); cell="";
+      rows.push(row); row=[];
+    }else cell+=ch;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/*XLSX-PARSER-START*/
+/* ---------- Excel（.xlsx）本機解析：解壓 + 讀工作表 ---------- */
+function xmlDecode(s){
+  return String(s).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')
+    .replace(/&apos;/g,"'").replace(/&#x([0-9a-fA-F]+);/g,function(_,h){return String.fromCodePoint(parseInt(h,16));})
+    .replace(/&#(\d+);/g,function(_,d){return String.fromCodePoint(+d);})
+    .replace(/&amp;/g,"&");
+}
+function xmlAttr(tag,name){
+  var m=tag.match(new RegExp(name+'="([^"]*)"'));
+  return m?xmlDecode(m[1]):null;
+}
+async function unzipEntries(buf){
+  var view=new DataView(buf);
+  var len=buf.byteLength;
+  var eocd=-1;
+  for(var i=len-22;i>=Math.max(0,len-66000);i--){
+    if(view.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  }
+  if(eocd<0) throw new Error("不是有效的 Excel 檔案");
+  var count=view.getUint16(eocd+10,true);
+  var cdOffset=view.getUint32(eocd+16,true);
+  var entries={};
+  var pos=cdOffset;
+  var dec=new TextDecoder("utf-8");
+  for(var n=0;n<count;n++){
+    if(view.getUint32(pos,true)!==0x02014b50) break;
+    var method=view.getUint16(pos+10,true);
+    var compSize=view.getUint32(pos+20,true);
+    var nameLen=view.getUint16(pos+28,true);
+    var extraLen=view.getUint16(pos+30,true);
+    var commentLen=view.getUint16(pos+32,true);
+    var localOffset=view.getUint32(pos+42,true);
+    var name=dec.decode(new Uint8Array(buf,pos+46,nameLen));
+    entries[name]={method:method,compSize:compSize,localOffset:localOffset};
+    pos+=46+nameLen+extraLen+commentLen;
+  }
+  async function read(name){
+    var e=entries[name];
+    if(!e) return null;
+    var lp=e.localOffset;
+    if(view.getUint32(lp,true)!==0x04034b50) throw new Error("Excel 檔案結構異常");
+    var ln=view.getUint16(lp+26,true), le=view.getUint16(lp+28,true);
+    var start=lp+30+ln+le;
+    var data=new Uint8Array(buf,start,e.compSize);
+    if(e.method===0) return data.slice();
+    if(e.method===8){
+      if(typeof DecompressionStream==="undefined") throw new Error("此瀏覽器不支援解壓 Excel，請改存 CSV 再上傳");
+      var stream=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    throw new Error("不支援的 Excel 壓縮方式，請改存 CSV 再上傳");
+  }
+  return {names:Object.keys(entries),read:read};
+}
+function colIndex(ref){
+  var m=String(ref).match(/^([A-Z]+)/i);
+  if(!m) return 0;
+  var s=m[1].toUpperCase(),idx=0;
+  for(var i=0;i<s.length;i++) idx=idx*26+(s.charCodeAt(i)-64);
+  return idx-1;
+}
+function parseSheetXml(xml,shared){
+  var rows=[];
+  var rowRe=/<row\b[^>]*>([\s\S]*?)<\/row>|<row\b[^>]*\/>/g;
+  var rm;
+  while((rm=rowRe.exec(xml))!==null){
+    var inner=rm[1]||"";
+    var cells=[];
+    var cellRe=/<c\b([^>]*)>([\s\S]*?)<\/c>|<c\b([^>]*)\/>/g;
+    var cm;
+    while((cm=cellRe.exec(inner))!==null){
+      var attrs=cm[1]!=null?cm[1]:(cm[3]||"");
+      var body=cm[2]||"";
+      var ref=xmlAttr(attrs,"r");
+      var type=xmlAttr(attrs,"t");
+      var idx=ref?colIndex(ref):cells.length;
+      var value="";
+      if(type==="inlineStr"){
+        var ts=body.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[];
+        value=ts.map(function(t){ return xmlDecode(t.replace(/<[^>]+>/g,"")); }).join("");
+      }else{
+        var vm=body.match(/<v>([\s\S]*?)<\/v>/);
+        var raw=vm?xmlDecode(vm[1]):"";
+        if(type==="s"){ var sv=shared[parseInt(raw,10)]; value=sv!=null?sv:""; }
+        else if(type==="b"){ value=raw==="1"?"TRUE":"FALSE"; }
+        else if(type==="str"||type==="e"){ value=raw; }
+        else if(raw!==""){ var num=Number(raw); value=isFinite(num)?num:raw; }
+      }
+      while(cells.length<idx) cells.push("");
+      cells[idx]=value;
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
+async function parseXlsx(buf){
+  var zip=await unzipEntries(buf);
+  var dec=new TextDecoder("utf-8");
+  var shared=[];
+  var ssData=await zip.read("xl/sharedStrings.xml");
+  if(ssData){
+    var ssXml=dec.decode(ssData);
+    var siRe=/<si>([\s\S]*?)<\/si>/g,sm;
+    while((sm=siRe.exec(ssXml))!==null){
+      var ts=sm[1].match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[];
+      shared.push(ts.map(function(t){ return xmlDecode(t.replace(/<[^>]+>/g,"")); }).join(""));
+    }
+  }
+  var sheetDefs=[];
+  var wbData=await zip.read("xl/workbook.xml");
+  var relsData=await zip.read("xl/_rels/workbook.xml.rels");
+  var relMap={};
+  if(relsData){
+    var relXml=dec.decode(relsData);
+    var relRe=/<Relationship\b[^>]*>/g,relm;
+    while((relm=relRe.exec(relXml))!==null){
+      var id=xmlAttr(relm[0],"Id"),target=xmlAttr(relm[0],"Target");
+      if(id&&target) relMap[id]=target.replace(/^\//,"").replace(/^xl\//,"");
+    }
+  }
+  if(wbData){
+    var wbXml=dec.decode(wbData);
+    var shRe=/<sheet\b[^>]*>/g,shm;
+    while((shm=shRe.exec(wbXml))!==null){
+      var nm=xmlAttr(shm[0],"name")||("工作表"+(sheetDefs.length+1));
+      var rid=xmlAttr(shm[0],"r:id");
+      var target=rid?relMap[rid]:null;
+      sheetDefs.push({name:nm,path:target?("xl/"+target):null});
+    }
+  }
+  if(!sheetDefs.length){
+    zip.names.filter(function(n){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); })
+      .sort().forEach(function(p,i){ sheetDefs.push({name:"工作表"+(i+1),path:p}); });
+  }
+  var sheets={};
+  for(var i=0;i<sheetDefs.length;i++){
+    var def=sheetDefs[i];
+    var path=def.path;
+    if(!path||zip.names.indexOf(path)<0) path="xl/worksheets/sheet"+(i+1)+".xml";
+    var data=await zip.read(path);
+    if(!data) continue;
+    sheets[def.name]=parseSheetXml(dec.decode(data),shared);
+  }
+  if(!Object.keys(sheets).length) throw new Error("Excel 裡找不到工作表資料");
+  return sheets;
+}
+/*XLSX-PARSER-END*/
+
+/* ---------- 舊版 Excel（.xls）：需要時才載入解析函式庫 ---------- */
+function loadXlsLibrary(){
+  return new Promise(function(resolve,reject){
+    if(window.XLSX) return resolve(window.XLSX);
+    var urls=[
+      "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+    ];
+    var idx=0;
+    (function tryNext(){
+      if(idx>=urls.length) return reject(new Error("函式庫載入失敗"));
+      var s=document.createElement("script");
+      s.src=urls[idx++];
+      s.onload=function(){ window.XLSX?resolve(window.XLSX):tryNext(); };
+      s.onerror=tryNext;
+      document.head.appendChild(s);
+    })();
+  });
+}
+async function parseXls(buf){
+  var XLSX=await loadXlsLibrary();
+  var wb=XLSX.read(new Uint8Array(buf),{type:"array",cellDates:true});
+  var sheets={};
+  wb.SheetNames.forEach(function(name){
+    sheets[name]=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",raw:true});
+  });
+  return sheets;
+}
+
+/*PDF-PARSER-START*/
+/* ---------- PDF（文字型）本機解析：依文字位置重組列與欄 ---------- */
+function loadPdfLibrary(){
+  return new Promise(function(resolve,reject){
+    if(window.pdfjsLib) return resolve(window.pdfjsLib);
+    var pairs=[
+      {lib:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+       worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"},
+      {lib:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+       worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"}
+    ];
+    var idx=0;
+    (function tryNext(){
+      if(idx>=pairs.length) return reject(new Error("函式庫載入失敗"));
+      var pair=pairs[idx++];
+      var s=document.createElement("script");
+      s.src=pair.lib;
+      s.onload=function(){
+        if(window.pdfjsLib){
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc=pair.worker;
+          resolve(window.pdfjsLib);
+        }else tryNext();
+      };
+      s.onerror=tryNext;
+      document.head.appendChild(s);
+    })();
+  });
+}
+var PDF_MAX_BYTES=300*1024*1024;
+var PDF_MAX_PAGES=5000;
+function fmtBytes(n){
+  if(n>=1024*1024) return (n/1024/1024).toFixed(1).replace(/\.0$/,"")+" MB";
+  if(n>=1024) return Math.round(n/1024)+" KB";
+  return n+" B";
+}
+/* 只抽文字時，解析器仍會去載入每張圖片的串流資料。
+   這裡在餵給解析器的片段中，把圖片串流長度改小並補上串流結尾，
+   讓它跳過圖片本體；原檔案不做任何更動，文字與版面資料不受影響。
+   辨識不到圖片字典時不做更動，照常讀取。 */
+function patchPdfImageStreams(context,contextOffset,rangeBegin,rangeEnd,out){
+  var text;
+  try{ text=new TextDecoder("iso-8859-1").decode(context); }
+  catch(e){ return; }
+  if(text.indexOf("/Image")<0) return;
+  var re=/\/Length\s+(\d+)/g,m;
+  while((m=re.exec(text))!==null){
+    var length=parseInt(m[1],10);
+    if(!(length>64)) continue;
+    var isImage=false;
+    var before=text.slice(Math.max(0,m.index-1000),m.index);
+    var subs=[],sm;
+    var subRe=/\/Subtype\s*\/(\w+)/g;
+    while((sm=subRe.exec(before))!==null) subs.push(sm);
+    if(subs.length){
+      var last=subs[subs.length-1];
+      var between=before.slice(last.index);
+      if(last[1]==="Image"&&!/stream|endobj/.test(between)) isImage=true;
+    }else{
+      var after=text.slice(m.index+m[0].length,m.index+m[0].length+500);
+      var fwd=after.match(/\/Subtype\s*\/Image/);
+      if(fwd&&!/>>|stream|endobj/.test(after.slice(0,fwd.index))) isImage=true;
+    }
+    if(!isImage) continue;
+    var rest=text.slice(m.index,m.index+1500);
+    var streamMatch=rest.match(/\bstream(\r\n|\n|\r)/);
+    if(!streamMatch) continue;
+    if(/endobj/.test(rest.slice(0,streamMatch.index))) continue;
+    var dataStart=contextOffset+m.index+streamMatch.index+streamMatch[0].length;
+    var fake=" \nendstream\nendobj\n"+" ".repeat(48);
+    if(length<=fake.length) continue;
+    /* 改小長度（位數不變，不影響其他物件位置） */
+    var digitsStart=m.index+m[0].length-m[1].length;
+    for(var i=0;i<m[1].length;i++){
+      var pos=contextOffset+digitsStart+i;
+      if(pos>=rangeBegin&&pos<rangeEnd){
+        out[pos-rangeBegin]=(i===m[1].length-1)?49:48;
+      }
+    }
+    /* 在圖片資料開頭補上串流結尾，避免解析器逐段掃描圖片本體 */
+    var writeAt=Math.max(dataStart,rangeBegin);
+    if(dataStart<=rangeEnd&&writeAt<rangeEnd&&
+       length>(writeAt-dataStart)+fake.length){
+      for(var j=0;j<fake.length;j++){
+        var p=writeAt+j;
+        if(p<rangeEnd) out[p-rangeBegin]=fake.charCodeAt(j);
+      }
+    }
+  }
+}
+/* 分段讀取本機檔案：不把整份 PDF 載入記憶體，只讀需要的片段。
+   只取文字層與位置，完全不呼叫渲染，也不解碼圖片。 */
+async function openPdfDocument(file,job){
+  var pdfjsLib=await loadPdfLibrary();
+  class FileRangeTransport extends pdfjsLib.PDFDataRangeTransport{
+    constructor(){
+      super(file.size,null,false,file.name||"report.pdf");
+      this._aborted=false;
+      this.bytesRead=0;
+    }
+    requestDataRange(begin,end){
+      var self=this;
+      /* 多讀前後 1 KB，讓跨片段邊界的圖片字典也能辨識 */
+      var ctxBegin=Math.max(0,begin-1024);
+      var ctxEnd=Math.min(file.size,end+1024);
+      file.slice(ctxBegin,ctxEnd).arrayBuffer().then(function(buf){
+        if(self._aborted) return;
+        self.bytesRead+=buf.byteLength;
+        var context=new Uint8Array(buf);
+        var out=context.slice(begin-ctxBegin,begin-ctxBegin+(end-begin));
+        if(end-begin<=512*1024){
+          patchPdfImageStreams(context,ctxBegin,begin,end,out);
+        }
+        self.onDataRange(begin,out);
+      }).catch(function(){
+        /* 讀取失敗時由上層取消處理，不在這裡猜資料 */
+      });
+    }
+    abort(){ this._aborted=true; }
+  }
+  var transport=new FileRangeTransport();
+  var task=pdfjsLib.getDocument({
+    range:transport,
+    rangeChunkSize:64*1024,
+    disableAutoFetch:true,
+    disableStream:true,
+    disableFontFace:true,
+    useSystemFonts:false,
+    enableXfa:false,
+    verbosity:0
+  });
+  if(job){ job.loadingTask=task; job.transport=transport; }
+  try{
+    var doc=await task.promise;
+    if(job) job.doc=doc;
+    return doc;
+  }catch(e){
+    if(e&&(e.name==="PasswordException"||/password/i.test(e.message||""))){
+      var err=new Error("這份 PDF 有密碼保護，工具讀不到裡面的表格。請先解除密碼，或改下載 CSV／Excel（.xlsx）再上傳。");
+      err.code="pdf-password";
+      throw err;
+    }
+    throw e;
+  }
+}
+async function closePdfDocument(job){
+  if(!job) return;
+  var doc=job.doc,task=job.loadingTask;
+  job.doc=null; job.loadingTask=null;
+  try{ if(doc&&doc.destroy) await doc.destroy(); }catch(e){}
+  try{ if(task&&task.destroy) await task.destroy(); }catch(e){}
+  if(job.transport) job.transport.abort();
+}
+async function pdfPageItems(doc,pageNum){
+  var page=await doc.getPage(pageNum);
+  try{
+    var tc=await page.getTextContent();
+    var items=[];
+    tc.items.forEach(function(it){
+      if(typeof it.str!=="string"||!it.str.trim()) return;
+      items.push({
+        str:it.str,
+        x:it.transform[4], y:it.transform[5],
+        width:it.width||0,
+        height:it.height||Math.abs(it.transform[3])||10
+      });
+    });
+    return items;
+  }finally{
+    if(page.cleanup) page.cleanup();
+  }
+}
+/* 快速掃描單頁：只留下標題、活動名稱與表格欄位摘要，不保留整頁文字。 */
+function summarizePdfPage(pageNum,items){
+  var lines=pdfGroupLines(items);
+  var charCount=0;
+  items.forEach(function(it){ charCount+=it.str.trim().length; });
+  var lineCells=lines.map(function(line){ return pdfSplitCells(line); });
+  var lineTexts=lineCells.map(function(cells){
+    return cells.map(function(c){ return c.text; }).join(" ").trim();
+  });
+  var explicitCampaign="";
+  lineTexts.forEach(function(text){
+    if(explicitCampaign) return;
+    var m=text.match(/(?:廣告活動名稱|活動名稱|廣告活動|Campaign)\s*[:：]\s*(.+)$/i);
+    if(m&&m[1].trim()) explicitCampaign=m[1].trim();
+  });
+  var tables=[],current=null;
+  lines.forEach(function(line,i){
+    var cells=lineCells[i];
+    if(!cells.length) return;
+    if(pdfDetectHeader(cells)){
+      current={
+        headers:cells.map(function(c){ return c.text; }),
+        centers:cells.map(function(c){ return c.center; }),
+        rowsEst:0,campaigns:[]
+      };
+      current.mapping=autoMap(current.headers);
+      tables.push(current);
+      return;
+    }
+    if(!current||cells.length<2) return;
+    var hasNumeric=cells.some(function(c){ return parseNumber(c.text)!=null; });
+    if(!hasNumeric) return;
+    current.rowsEst++;
+    var campCol=current.mapping.campaign;
+    if(campCol>=0&&current.campaigns.length<5){
+      var value="";
+      cells.forEach(function(cell){
+        var bi=0,bd=Infinity;
+        current.centers.forEach(function(center,idx){
+          var d=Math.abs(cell.center-center);
+          if(d<bd){ bd=d; bi=idx; }
+        });
+        if(bi===campCol) value=joinCellText(value,cell.text);
+      });
+      value=value.trim();
+      if(value&&parseNumber(value)==null&&!isTotalRow([value])&&
+         current.campaigns.indexOf(value)<0){
+        current.campaigns.push(value);
+      }
+    }
+  });
+  tables=tables.filter(function(t){ return t.rowsEst>0; });
+  var campaigns=[];
+  if(explicitCampaign) campaigns.push(explicitCampaign);
+  tables.forEach(function(t){
+    t.campaigns.forEach(function(c){
+      if(campaigns.indexOf(c)<0) campaigns.push(c);
+    });
+  });
+  var title="";
+  var topLines=lines.slice(0,10).map(function(line,i){
+    return {text:lineTexts[i],height:line.height||10,y:line.y,
+            isHeader:!!pdfDetectHeader(lineCells[i])};
+  }).filter(function(x){
+    return x.text.length>=2&&!x.isHeader&&parseNumber(x.text)==null&&!parseDate(x.text);
+  });
+  if(topLines.length){
+    topLines.sort(function(a,b){
+      if(Math.abs(b.height-a.height)>0.5) return b.height-a.height;
+      return b.y-a.y;
+    });
+    title=topLines[0].text;
+  }
+  var label;
+  if(campaigns.length===1) label=campaigns[0];
+  else if(campaigns.length>1) label=(title||"第 "+pageNum+" 頁")+"（含 "+campaigns.length+" 個活動）";
+  else label=title||("第 "+pageNum+" 頁");
+  return {
+    page:pageNum,title:title,campaigns:campaigns,label:label,
+    charCount:charCount,selected:false,
+    tables:tables.map(function(t){
+      return {headers:t.headers,rowsEst:t.rowsEst};
+    }),
+    hasTable:tables.length>0
+  };
+}
+function joinCellText(a,b){
+  if(!a) return b;
+  if(!b) return a;
+  var last=a.charAt(a.length-1),first=b.charAt(0);
+  if(/\s/.test(last)||/\s/.test(first)) return (a+" "+b).replace(/\s+/g," ").trim();
+  if(/[\u4e00-\u9fff]/.test(last)||/[\u4e00-\u9fff]/.test(first)) return a+b;
+  if(/[0-9,.]$/.test(a)&&/^[0-9]/.test(b)) return a+b;
+  return a+" "+b;
+}
+function pdfGroupLines(items){
+  var sorted=items.slice().sort(function(a,b){
+    if(Math.abs(b.y-a.y)>0.5) return b.y-a.y;
+    return a.x-b.x;
+  });
+  var lines=[];
+  sorted.forEach(function(it){
+    var line=lines[lines.length-1];
+    var tol=line?Math.max(2.5,Math.min(it.height||10,line.height||10)*0.45):0;
+    if(line&&Math.abs(it.y-line.y)<=tol){
+      line.items.push(it);
+      line.height=Math.max(line.height,it.height||10);
+    }else{
+      lines.push({y:it.y,height:it.height||10,items:[it]});
+    }
+  });
+  lines.forEach(function(line,i){
+    line.items.sort(function(a,b){ return a.x-b.x; });
+    line.gapToPrev=i===0?null:(lines[i-1].y-line.y);
+  });
+  return lines;
+}
+function pdfExactField(text){
+  var n=normHeader(text);
+  return FIELDS.some(function(f){
+    return f.aliases.some(function(a){ return normHeader(a)===n; });
+  });
+}
+function pdfShouldSplit(cur,it,text){
+  if(it.x-cur.end>6.5) return true;
+  if(it.x<=cur.x+2) return false;
+  var curNumeric=parseNumber(cur.text)!=null;
+  var nextNumeric=parseNumber(text)!=null;
+  if(nextNumeric&&!curNumeric&&/[A-Za-z\u4e00-\u9fff]/.test(cur.text)) return true;
+  if(curNumeric&&!nextNumeric&&text!=="元"&&text!=="%") return true;
+  if(pdfExactField(cur.text)&&pdfExactField(text)) return true;
+  if(parseDate(cur.text)&&!parseDate(text)) return true;
+  return false;
+}
+function pdfSplitCells(line){
+  var cells=[],cur=null;
+  line.items.forEach(function(it){
+    var text=it.str.replace(/\s+/g," ").trim();
+    if(!text) return;
+    var end=it.x+(it.width||0);
+    if(cur&&pdfShouldSplit(cur,it,text)){
+      cells.push(cur); cur=null;
+    }
+    if(!cur){
+      cur={text:text,x:it.x,end:end};
+    }else{
+      cur.text=joinCellText(cur.text,text);
+      cur.end=Math.max(cur.end,end);
+    }
+  });
+  if(cur) cells.push(cur);
+  cells.forEach(function(c){ c.center=(c.x+c.end)/2; });
+  return cells;
+}
+function pdfDetectHeader(cells){
+  if(cells.length<2) return null;
+  var matched={},count=0,hasMetric=false,hasDim=false;
+  for(var i=0;i<cells.length;i++){
+    var text=cells[i].text;
+    if(parseNumber(text)!=null||parseDate(text)) return null;
+    var best=null,bestScore=0;
+    FIELDS.forEach(function(f){
+      var s=headerScore(f,text);
+      if(s>bestScore){ bestScore=s; best=f; }
+    });
+    if(best&&bestScore>=60&&!matched[best.key]){
+      matched[best.key]=true; count++;
+      if(best.kind==="metric") hasMetric=true; else hasDim=true;
+    }
+  }
+  if(!hasMetric||!hasDim) return null;
+  if(count>=3||(count>=2&&cells.length<=5)) return {matched:count};
+  return null;
+}
+function extractTablesFromPages(pages,mergeAcrossPages){
+  var segments=[],current=null;
+  pages.forEach(function(pg){
+    var lines=pdfGroupLines(pg.items);
+    /* 預設每一頁分開：上一頁的表不延續到下一頁，避免不同活動被加總。
+       只有使用者明選「同一張表跨頁合併」時才延續。 */
+    if(current&&mergeAcrossPages) current.justPaged=true;
+    else current=null;
+    lines.forEach(function(line){
+      var cells=pdfSplitCells(line);
+      if(!cells.length) return;
+      if(pdfDetectHeader(cells)){
+        current={
+          headers:cells.map(function(c){ return c.text; }),
+          centers:cells.map(function(c){ return c.center; }),
+          rows:[],pages:[pg.page],page:pg.page,justPaged:false,
+          label:pg.label||("第 "+pg.page+" 頁")
+        };
+        current.mapping=autoMap(current.headers);
+        segments.push(current);
+        return;
+      }
+      if(!current) return;
+      var row=current.headers.map(function(){ return ""; });
+      var usedCols={};
+      cells.forEach(function(cell){
+        var bestIdx=0,bestDist=Infinity;
+        current.centers.forEach(function(center,idx){
+          var d=Math.abs(cell.center-center);
+          if(d<bestDist){ bestDist=d; bestIdx=idx; }
+        });
+        row[bestIdx]=joinCellText(row[bestIdx],cell.text);
+        usedCols[bestIdx]=true;
+      });
+      var nonEmpty=row.filter(function(v){ return String(v).trim()!==""; }).length;
+      if(nonEmpty===0) return;
+      if(nonEmpty===1){
+        var colIdx=Object.keys(usedCols)[0];
+        var fieldKey=null;
+        FIELDS.forEach(function(f){ if(current.mapping[f.key]===+colIdx) fieldKey=f.key; });
+        var isDimCol=fieldKey&&FIELD_BY_KEY[fieldKey].kind==="dim"&&fieldKey!=="date";
+        var smallGap=line.gapToPrev!=null&&line.gapToPrev<=Math.max(26,(line.height||10)*2.2);
+        if(isDimCol&&current.rows.length&&smallGap&&!current.justPaged){
+          var prev=current.rows[current.rows.length-1];
+          prev[colIdx]=joinCellText(prev[colIdx],row[colIdx]);
+        }else if(!current.justPaged&&line.gapToPrev!=null&&line.gapToPrev>44){
+          current=null;
+        }
+        return;
+      }
+      current.rows.push(row);
+      if(current.pages.indexOf(pg.page)<0) current.pages.push(pg.page);
+      current.justPaged=false;
+    });
+  });
+  var tables=[];
+  segments.forEach(function(seg){
+    if(!seg.rows.length) return;
+    var signature=seg.headers.map(normHeader).join("\u0001");
+    var prev=tables[tables.length-1];
+    if(prev&&mergeAcrossPages&&prev.signature===signature&&seg.page>prev.lastPage){
+      prev.rows=prev.rows.concat(seg.rows);
+      seg.pages.forEach(function(p){ if(prev.pages.indexOf(p)<0) prev.pages.push(p); });
+      prev.lastPage=seg.page;
+    }else{
+      tables.push({
+        headers:seg.headers.slice(),rows:seg.rows.slice(),
+        pages:seg.pages.slice(),signature:signature,lastPage:seg.page,
+        label:seg.label||("第 "+seg.page+" 頁")
+      });
+    }
+  });
+  tables.forEach(function(t){ delete t.lastPage; });
+  return tables;
+}
+function analyzePdfTable(table){
+  var dataRows=table.rows.filter(function(r){ return !isTotalRow(r); });
+  var mapping=autoMap(table.headers);
+  var warnings=[];
+  /* 廣代章節 PDF 一頁兩張表：每日表沒有素材欄、素材表沒有日期欄，都是正常，
+     只提醒該張表真正需要的欄位。 */
+  var important;
+  if(mapping.date>=0&&mapping.material<0)
+    important=["date","spend","revenue","impressions","clicks","purchases"];
+  else if(mapping.material>=0&&mapping.date<0)
+    important=["material","impressions","clicks","spend","revenue"];
+  else
+    important=["date","campaign","audience","material","placement","spend","impressions","clicks","addToCart","purchases","revenue"];
+  var missing=important.filter(function(k){ return mapping[k]<0; })
+    .map(function(k){ return FIELD_BY_KEY[k].label; });
+  if(missing.length){
+    warnings.push("缺少欄位："+missing.join("、")+"。缺的欄位相關表格會無法產生，數字會顯示「—」。");
+  }
+  var seenHeaders={},dupHeaders=[];
+  table.headers.forEach(function(h){
+    var n=normHeader(h);
+    if(seenHeaders[n]&&dupHeaders.indexOf(h)<0) dupHeaders.push(h);
+    seenHeaders[n]=true;
+  });
+  if(dupHeaders.length){
+    warnings.push("有重複的欄位名稱："+dupHeaders.join("、")+"，請確認是不是讀錯欄。");
+  }
+  var metricKeys=METRICS.filter(function(k){ return mapping[k]>=0; });
+  var dimKeys=["campaign","audience","material","placement"].filter(function(k){ return mapping[k]>=0; });
+  var rowsNoNumeric=0;
+  metricKeys.forEach(function(k){
+    var col=mapping[k],bad=0,nonEmpty=0,negative=0;
+    dataRows.forEach(function(row){
+      var v=row[col]==null?"":String(row[col]).trim();
+      if(!v) return;
+      nonEmpty++;
+      var n=parseNumber(v);
+      if(n==null) bad++;
+      else if(n<0&&(k==="spend"||k==="revenue")) negative++;
+    });
+    if(bad) warnings.push("「"+FIELD_BY_KEY[k].label+"」有 "+bad+" 格不是數字（已標紅），可能是讀錯位，請修改或刪除該列。");
+    if(negative) warnings.push("「"+FIELD_BY_KEY[k].label+"」有 "+negative+" 格是負數，請確認是不是讀錯。");
+    table["_bad_"+k]=nonEmpty?bad/nonEmpty:0;
+  });
+  if(mapping.date>=0){
+    var badDates=0;
+    dataRows.forEach(function(row){
+      var v=row[mapping.date]==null?"":String(row[mapping.date]).trim();
+      if(v&&!parseDate(v)) badDates++;
+    });
+    if(badDates) warnings.push("「日期」有 "+badDates+" 格讀不出日期（已標紅），每週表會少算這些列。");
+  }
+  dataRows.forEach(function(row){
+    var hasNumeric=metricKeys.some(function(k){ return parseNumber(row[mapping[k]])!=null; });
+    if(!hasNumeric) rowsNoNumeric++;
+  });
+  if(rowsNoNumeric){
+    warnings.push("有 "+rowsNoNumeric+" 列沒有任何數字，可能是標題或說明文字被讀進來，整理時不會計入，也可以先刪除。");
+  }
+  var usable=dataRows.length>0&&metricKeys.length>0&&(dimKeys.length>0||mapping.date>=0)&&
+    rowsNoNumeric<dataRows.length;
+  var blockReason="";
+  if(!metricKeys.length) blockReason="讀不到花費、購買這類數字欄位";
+  else if(!dimKeys.length&&mapping.date<0) blockReason="讀不到日期、素材、受眾或版位欄位";
+  else if(rowsNoNumeric>=dataRows.length) blockReason="每一列都讀不到數字，欄位可能整排錯位";
+  else if(mapping.spend>=0&&table._bad_spend>0.6) blockReason="「花費」大半不是數字，欄位明顯錯位";
+  if(blockReason) usable=false;
+  return {mapping:mapping,warnings:warnings,usable:usable,blockReason:blockReason,missing:missing};
+}
+/*PDF-PARSER-END*/
+
+/* ---------- 欄位自動辨識 ---------- */
+function headerScore(field,header){
+  var h=normHeader(header);
+  if(!h) return 0;
+  var best=0;
+  field.aliases.forEach(function(a){
+    var na=normHeader(a);
+    if(h===na) best=Math.max(best,100+na.length);
+    else if(h.indexOf(na)>=0) best=Math.max(best,60+na.length);
+    else if(na.indexOf(h)>=0 && h.length>=2) best=Math.max(best,40+h.length);
+  });
+  return best;
+}
+function detectHeaderRow(rows){
+  var bestIdx=0,bestScore=-1;
+  var limit=Math.min(rows.length,12);
+  for(var i=0;i<limit;i++){
+    var score=0,matched=0;
+    FIELDS.forEach(function(f){
+      var s=0;
+      (rows[i]||[]).forEach(function(cell){ s=Math.max(s,headerScore(f,cell)); });
+      if(s>=60){ matched++; score+=s; }
+    });
+    var total=matched*1000+score;
+    if(total>bestScore){ bestScore=total; bestIdx=i; }
+  }
+  return bestIdx;
+}
+function autoMap(headers){
+  var candidates=[];
+  FIELDS.forEach(function(f){
+    headers.forEach(function(h,idx){
+      var s=headerScore(f,h);
+      if(s>=40) candidates.push({field:f.key,col:idx,score:s});
+    });
+  });
+  candidates.sort(function(a,b){ return b.score-a.score; });
+  var mapping={},usedCols={},usedFields={};
+  FIELDS.forEach(function(f){ mapping[f.key]=-1; });
+  candidates.forEach(function(c){
+    if(usedFields[c.field]||usedCols[c.col]) return;
+    mapping[c.field]=c.col;
+    usedFields[c.field]=true; usedCols[c.col]=true;
+  });
+  return mapping;
+}
+
+/* ---------- 載入資料 ---------- */
+var TOTAL_LABELS=["合計","總計","總和","總數","total","grandtotal","summary"];
+function isTotalRow(row){
+  for(var i=0;i<Math.min(row.length,6);i++){
+    if(TOTAL_LABELS.indexOf(normHeader(row[i]))>=0) return true;
+  }
+  return false;
+}
+function loadSheet(sheetName){
+  var rows=state.sheets[sheetName]||[];
+  state.sheetName=sheetName;
+  var hIdx=detectHeaderRow(rows);
+  state.headerRowIndex=hIdx;
+  var rawHeaders=rows[hIdx]||[];
+  var width=0;
+  rows.forEach(function(r){ width=Math.max(width,(r||[]).length); });
+  state.headers=[];
+  for(var i=0;i<width;i++){
+    var h=rawHeaders[i]==null?"":String(rawHeaders[i]).trim();
+    state.headers.push(h||("欄位 "+(i+1)));
+  }
+  state.rows=[]; state.totalRow=null; state.excludedRows=0;
+  for(var r=hIdx+1;r<rows.length;r++){
+    var row=rows[r]||[];
+    var allEmpty=row.every(function(c){ return c==null||String(c).trim()===""; });
+    if(allEmpty){ state.excludedRows++; continue; }
+    if(isTotalRow(row)){
+      if(!state.totalRow) state.totalRow=row;
+      state.excludedRows++;
+      continue;
+    }
+    state.rows.push(row);
+  }
+  state.autoMapping=autoMap(state.headers);
+  state.mapping=Object.assign({},state.autoMapping);
+  deriveCaseDefaults();
+  state.campaignFilter="__ALL__";
+  state.sort={}; state.search=""; $("tableSearch").value="";
+  renderAll();
+}
+function loadData(fileName,sheets,isSample,sourceKind,sourceDetail){
+  state.fileName=fileName;
+  state.isSample=!!isSample;
+  state.sourceKind=sourceKind||"";
+  state.sourceDetail=sourceDetail||"";
+  cancelPdfJob(true);
+  hidePdfPreview();
+  resetCaseForNewData();
+  state.sheets=sheets;
+  state.sheetNames=Object.keys(sheets);
+  var best=state.sheetNames[0],bestLen=-1;
+  state.sheetNames.forEach(function(n){
+    var len=(sheets[n]||[]).length;
+    if(len>bestLen){ bestLen=len; best=n; }
+  });
+  clearError();
+  loadSheet(best);
+  $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function handleFile(file){
+  if(!file) return;
+  clearError();
+  var name=file.name||"報表";
+  var ext=(name.split(".").pop()||"").toLowerCase();
+  try{
+    /* 只讀檔頭 5 個位元組判斷格式，不先把整份檔案載入記憶體 */
+    var magic=new Uint8Array(await file.slice(0,5).arrayBuffer());
+    var isPdf=ext==="pdf"||file.type==="application/pdf"||
+      (magic[0]===0x25&&magic[1]===0x50&&magic[2]===0x44&&magic[3]===0x46);
+    if(isPdf){
+      if(file.size>PDF_MAX_BYTES){
+        showError("<b>這份 PDF 有 "+fmtBytes(file.size)+"，超過工具可處理的上限（"+fmtBytes(PDF_MAX_BYTES)+"）。</b>"+
+          "檔案再大，瀏覽器記憶體可能不足而中斷。請改下載 <b>CSV</b> 或 <b>Excel（.xlsx）</b>，"+
+          "或在下載時降低圖片品質、只匯出需要的頁面後再試。");
+        return;
+      }
+      await handlePdf(file);
+      return;
+    }
+    if(file.size>30*1024*1024){
+      showError("<b>檔案太大了（"+fmtBytes(file.size)+"，試算表上限 30 MB）。</b>請先縮小日期範圍，或只下載需要的欄位後再試。");
+      return;
+    }
+    var buf=await file.arrayBuffer();
+    if(ext==="csv"||ext==="tsv"||ext==="txt"){
+      var rows=parseDelimited(decodeText(buf));
+      if(rows.length<2) throw new Error("檔案裡沒有足夠的資料列");
+      loadData(name,{"報表":rows},false);
+    }else if(ext==="xlsx"){
+      var sheets=await parseXlsx(buf);
+      loadData(name,sheets,false);
+    }else if(ext==="xls"){
+      try{
+        var xlsSheets=await parseXls(buf);
+        loadData(name,xlsSheets,false);
+      }catch(e){
+        showError("<b>舊版 Excel（.xls）這次讀不到。</b>請在 Excel 裡把檔案另存為 <b>.xlsx</b> 或 <b>CSV</b> 後再上傳，工具就能直接整理。");
+      }
+    }else{
+      showError("<b>不支援這個檔案格式。</b>請上傳 CSV、Excel（.xlsx）、舊版 Excel（.xls）或 PDF 報表。");
+    }
+  }catch(e){
+    showError("<b>讀取失敗："+esc(e.message||"檔案格式異常")+"。</b>請確認檔案沒有損壞；若是 Excel，可另存為 CSV 後再上傳。");
+  }
+}
+
+/* ---------- 計算 ---------- */
+function cellOf(row,fieldKey){
+  var col=state.mapping[fieldKey];
+  if(col==null||col<0) return null;
+  return row[col];
+}
+function dimValue(row,fieldKey){
+  var v=cellOf(row,fieldKey);
+  if(v==null) return "（未標示）";
+  var s=String(v).trim();
+  if(!s) return "（未標示）";
+  if(fieldKey==="placement"){
+    var translated=PLACEMENT_NAMES[s.toLowerCase()];
+    if(translated) return translated;
+  }
+  return s;
+}
+function blankAgg(){
+  var a={rows:0};
+  METRICS.forEach(function(m){ a[m]=0; a[m+"_has"]=false; });
+  return a;
+}
+function addRow(agg,row){
+  agg.rows++;
+  METRICS.forEach(function(m){
+    var v=parseNumber(cellOf(row,m));
+    if(v!=null){ agg[m]+=v; agg[m+"_has"]=true; }
+  });
+}
+function derive(a){
+  return {
+    roas:(a.spend_has&&a.revenue_has&&a.spend!==0)?a.revenue/a.spend:null,
+    cpa:(a.spend_has&&a.purchases_has&&a.purchases!==0)?a.spend/a.purchases:null,
+    aov:(a.revenue_has&&a.purchases_has&&a.purchases!==0)?a.revenue/a.purchases:null,
+    ctr:(a.clicks_has&&a.impressions_has&&a.impressions!==0)?a.clicks/a.impressions:null
+  };
+}
+function filteredRows(){
+  if(state.campaignFilter==="__ALL__"||state.mapping.campaign<0) return state.rows;
+  return state.rows.filter(function(r){ return dimValue(r,"campaign")===state.campaignFilter; });
+}
+function computeAll(){
+  var rows=filteredRows();
+  var overall=blankAgg();
+  var groups={};
+  TABLES.forEach(function(t){ groups[t.key]={}; });
+  var minDate=null,maxDate=null,datedRows=0,skipped=0;
+  rows.forEach(function(row){
+    var hasMetric=METRICS.some(function(m){ return parseNumber(cellOf(row,m))!=null; });
+    if(!hasMetric){ skipped++; return; }
+    addRow(overall,row);
+    var d=state.mapping.date>=0?parseDate(cellOf(row,"date")):null;
+    if(d){
+      datedRows++;
+      if(!minDate||d<minDate) minDate=d;
+      if(!maxDate||d>maxDate) maxDate=d;
+    }
+    TABLES.forEach(function(t){
+      var dims=t.dims.map(function(dk){
+        if(dk==="week"){
+          if(!d) return null;
+          var mon=mondayOf(d);
+          return {label:weekLabel(mon),sortKey:mon.getTime()};
+        }
+        if(state.mapping[dk]<0) return null;
+        return {label:dimValue(row,dk),sortKey:dimValue(row,dk)};
+      });
+      if(dims.some(function(x){ return x===null; })) return;
+      var key=dims.map(function(x){ return x.label; }).join("\u0001");
+      if(!groups[t.key][key]){
+        groups[t.key][key]={dims:dims,agg:blankAgg()};
+      }
+      addRow(groups[t.key][key].agg,row);
+    });
+  });
+  var tables={};
+  TABLES.forEach(function(t){
+    tables[t.key]=Object.keys(groups[t.key]).map(function(k){ return groups[t.key][k]; });
+  });
+  return {overall:overall,tables:tables,minDate:minDate,maxDate:maxDate,
+          datedRows:datedRows,skipped:skipped,rowCount:rows.length};
+}
+function missingFields(){
+  return FIELDS.filter(function(f){ return state.mapping[f.key]<0; });
+}
+function tableAvailable(t){
+  return t.dims.every(function(dk){
+    if(dk==="week") return state.mapping.date>=0;
+    return state.mapping[dk]>=0;
+  });
+}
+function dimLabel(dk){
+  if(dk==="week") return "週期（週一至週日）";
+  return FIELD_BY_KEY[dk].label;
+}
+
+/* ---------- 畫面：檔案列、總覽、重點 ---------- */
+function renderFileBar(result){
+  $("fileBar").classList.add("show");
+  $("results").classList.remove("hidden");
+  $("step1").classList.remove("on"); $("step2").classList.add("on"); $("step3").classList.add("on");
+  $("fileName").textContent=state.fileName;
+  $("sampleTag").classList.toggle("hidden",!state.isSample);
+  var meta=[];
+  if(state.sheetNames.length>1||state.sheetName!=="報表") meta.push("工作表："+state.sheetName);
+  meta.push("資料 "+fmtInt(result.rowCount)+" 列");
+  if(result.minDate) meta.push("日期 "+fmtDate(result.minDate)+" – "+fmtDate(result.maxDate));
+  else if(state.mapping.date>=0) meta.push("日期欄位讀不到有效日期");
+  else meta.push("沒有日期欄位");
+  if(state.excludedRows) meta.push("已排除空白／合計 "+fmtInt(state.excludedRows)+" 列");
+  if(result.skipped) meta.push("無數字資料 "+fmtInt(result.skipped)+" 列未計入");
+  if(state.sourceKind==="pdf") meta.push("來源：PDF"+(state.sourceDetail?"（"+state.sourceDetail+"，已確認讀取內容）":"（已確認讀取內容）"));
+  if(state.isSample) meta.push("這是範例資料，不是真實報表");
+  $("fileMeta").textContent=meta.join("　·　");
+
+  var sheetWrap=$("sheetWrap");
+  if(state.sheetNames.length>1){
+    sheetWrap.classList.remove("hidden");
+    $("sheetSelect").innerHTML=state.sheetNames.map(function(n){
+      return '<option value="'+esc(n)+'"'+(n===state.sheetName?" selected":"")+">"+esc(n)+"</option>";
+    }).join("");
+  }else sheetWrap.classList.add("hidden");
+
+  var campWrap=$("campaignWrap");
+  if(state.mapping.campaign>=0){
+    var campaigns={};
+    state.rows.forEach(function(r){ campaigns[dimValue(r,"campaign")]=true; });
+    var names=Object.keys(campaigns).sort();
+    if(names.length>1){
+      campWrap.classList.remove("hidden");
+      $("campaignSelect").innerHTML='<option value="__ALL__">全部活動（'+names.length+' 個）</option>'+
+        names.map(function(n){
+          return '<option value="'+esc(n)+'"'+(n===state.campaignFilter?" selected":"")+">"+esc(n)+"</option>";
+        }).join("");
+    }else campWrap.classList.add("hidden");
+  }else campWrap.classList.add("hidden");
+}
+function kpiCard(label,value,sub){
+  return '<div class="kpi"><div class="k-label">'+esc(label)+'</div>'+
+    '<div class="k-value">'+esc(value)+'</div>'+
+    (sub?'<div class="k-sub">'+esc(sub)+"</div>":"")+"</div>";
+}
+function subKpi(label,value){
+  return '<div class="subkpi"><div class="k-label">'+esc(label)+'</div>'+
+    '<div class="k-value">'+esc(value)+"</div></div>";
+}
+function renderOverview(result){
+  var o=result.overall,d=derive(o);
+  $("overviewHint").textContent=
+    (state.campaignFilter!=="__ALL__"?"目前只看活動："+state.campaignFilter+"　":"")+
+    (result.minDate?fmtDate(result.minDate)+" – "+fmtDate(result.maxDate):"");
+  $("kpis").innerHTML=
+    kpiCard("花費（元）",o.spend_has?fmtMoney(o.spend):"—",state.mapping.spend<0?"缺少花費欄位":"")+
+    kpiCard("業績（元）",o.revenue_has?fmtMoney(o.revenue):"—",state.mapping.revenue<0?"缺少業績欄位":"")+
+    kpiCard("報酬率",fmtRatio(d.roas),d.roas==null?"需要花費與業績":"業績 ÷ 花費")+
+    kpiCard("購買（筆）",o.purchases_has?fmtInt(o.purchases):"—",state.mapping.purchases<0?"缺少購買欄位":"");
+  $("subKpis").innerHTML=
+    subKpi("每筆購買成本（元）",fmtMoney(d.cpa))+
+    subKpi("平均訂單金額（元）",fmtMoney(d.aov))+
+    subKpi("曝光",o.impressions_has?fmtInt(o.impressions):"—")+
+    subKpi("連結點擊",o.clicks_has?fmtInt(o.clicks):"—")+
+    subKpi("加入購物車",o.addToCart_has?fmtInt(o.addToCart):"—")+
+    (o.reach_has?subKpi("觸及（各列加總）",fmtInt(o.reach)):"")+
+    (d.ctr!=null?subKpi("點擊率",fmtPct(d.ctr)):"");
+
+  var items=[];
+  function topBy(list,fn){
+    var best=null,bestV=-Infinity;
+    list.forEach(function(g){ var v=fn(g); if(v!=null&&v>bestV){ bestV=v; best=g; } });
+    return best?{g:best,v:bestV}:null;
+  }
+  if(state.mapping.material>=0 && result.tables.material.length){
+    var topSpend=topBy(result.tables.material,function(g){ return g.agg.spend_has?g.agg.spend:null; });
+    if(topSpend && o.spend>0){
+      items.push("花費最高素材：<b>"+esc(topSpend.g.dims[0].label)+"</b>，花費 <b>"+fmtMoney(topSpend.v)+
+        " 元</b>，占整檔 <b>"+fmtPct(topSpend.v/o.spend)+"</b>。");
+    }
+    var minSpend=Math.max(100,o.spend*0.05);
+    var bestRoas=topBy(result.tables.material,function(g){
+      var dd=derive(g.agg);
+      return (dd.roas!=null&&g.agg.spend>=minSpend)?dd.roas:null;
+    });
+    if(bestRoas){
+      items.push("報酬率最高素材（花費至少 "+fmtMoney(minSpend)+" 元）：<b>"+esc(bestRoas.g.dims[0].label)+
+        "</b>，報酬率 <b>"+fmtRatio(bestRoas.v)+"</b>，購買 <b>"+fmtInt(bestRoas.g.agg.purchases)+" 筆</b>。");
+    }
+    var zeroBuy=result.tables.material.filter(function(g){
+      return g.agg.spend_has&&g.agg.spend>0&&g.agg.purchases_has&&g.agg.purchases===0;
+    }).sort(function(a,b){ return b.agg.spend-a.agg.spend; });
+    if(zeroBuy.length){
+      var zbSpend=zeroBuy.reduce(function(s,g){ return s+g.agg.spend; },0);
+      items.push("有 <b>"+zeroBuy.length+" 支素材花了錢但購買 0 筆</b>，合計花費 <b>"+fmtMoney(zbSpend)+
+        " 元</b>；花費最高的是「"+esc(zeroBuy[0].dims[0].label)+"」（"+fmtMoney(zeroBuy[0].agg.spend)+" 元）。");
+    }
+  }
+  if(state.mapping.audience>=0 && result.tables.audience.length && o.purchases_has){
+    var topAud=topBy(result.tables.audience,function(g){ return g.agg.purchases_has?g.agg.purchases:null; });
+    if(topAud && topAud.v>0){
+      var ad=derive(topAud.g.agg);
+      items.push("購買最多受眾：<b>"+esc(topAud.g.dims[0].label)+"</b>，購買 <b>"+fmtInt(topAud.v)+
+        " 筆</b>，報酬率 <b>"+fmtRatio(ad.roas)+"</b>，每筆購買成本 <b>"+fmtMoney(ad.cpa)+" 元</b>。");
+    }
+  }
+  if(state.mapping.placement>=0 && result.tables.placement.length && o.spend>0){
+    var topPlace=topBy(result.tables.placement,function(g){ return g.agg.spend_has?g.agg.spend:null; });
+    if(topPlace){
+      items.push("花費最高版位：<b>"+esc(topPlace.g.dims[0].label)+"</b>，占整檔花費 <b>"+
+        fmtPct(topPlace.v/o.spend)+"</b>，購買 <b>"+fmtInt(topPlace.g.agg.purchases)+" 筆</b>。");
+    }
+  }
+  var missing=missingFields();
+  if(missing.length){
+    items.push("這份報表缺少欄位：<b>"+esc(missing.map(function(f){return f.label;}).join("、"))+
+      "</b>，相關表格與數字會顯示「—」或無法產生。");
+  }
+  if(!items.length) items.push("欄位不足，暫時整理不出重點；請先確認下方欄位對應。");
+  $("insights").innerHTML=items.map(function(x){ return "<li>"+x+"</li>"; }).join("");
+}
+
+/* ---------- 畫面：欄位對應 ---------- */
+function renderMapping(){
+  var usedBy={};
+  FIELDS.forEach(function(f){
+    var c=state.mapping[f.key];
+    if(c>=0){ (usedBy[c]=usedBy[c]||[]).push(f.label); }
+  });
+  $("mapGrid").innerHTML=FIELDS.map(function(f){
+    var cur=state.mapping[f.key];
+    var badge;
+    if(cur<0) badge='<span class="badge miss">缺少</span>';
+    else if(cur===state.autoMapping[f.key]) badge='<span class="badge auto">自動辨識</span>';
+    else badge='<span class="badge manual">手動調整</span>';
+    var opts='<option value="-1"'+(cur<0?" selected":"")+'>（不使用／沒有這欄）</option>'+
+      state.headers.map(function(h,i){
+        return '<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(h)+"</option>";
+      }).join("");
+    return '<div class="map-item"><div class="m-label">'+esc(f.label)+" "+badge+"</div>"+
+      '<select data-field="'+f.key+'" aria-label="'+esc(f.label)+'對應欄位">'+opts+"</select></div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#mapGrid select"),function(sel){
+    sel.addEventListener("change",function(){
+      var changedField=sel.getAttribute("data-field");
+      state.mapping[changedField]=parseInt(sel.value,10);
+      if(changedField==="campaign") state.campaignFilter="__ALL__";
+      if(changedField==="date"||changedField==="spend") state.dailyEdits={};
+      if(changedField==="material") clearMaterialImages();
+      renderAll();
+    });
+  });
+  var notes=[];
+  var missing=missingFields();
+  if(missing.length){
+    notes.push('<span class="bad">缺少：'+esc(missing.map(function(f){return f.label;}).join("、"))+"</span>");
+  }else{
+    notes.push("需要的欄位都找到了。");
+  }
+  Object.keys(usedBy).forEach(function(c){
+    if(usedBy[c].length>1){
+      notes.push('<span class="bad">注意：「'+esc(state.headers[c])+"」同時對應到 "+esc(usedBy[c].join("、"))+"，數字可能會重複計算。</span>");
+    }
+  });
+  if(state.headerRowIndex>0){
+    notes.push("已自動跳過標題列上方 "+state.headerRowIndex+" 列說明文字。");
+  }
+  $("mapNote").innerHTML=notes.join("　");
+}
+
+/* ---------- 畫面：表格 ---------- */
+var COLUMNS=[
+  {key:"spend",label:"花費（元）",fmt:fmtMoney},
+  {key:"share",label:"花費占比",fmt:fmtPct},
+  {key:"impressions",label:"曝光",fmt:fmtInt},
+  {key:"clicks",label:"連結點擊",fmt:fmtInt},
+  {key:"ctr",label:"點擊率",fmt:fmtPct},
+  {key:"addToCart",label:"加入購物車",fmt:fmtInt},
+  {key:"purchases",label:"購買",fmt:fmtInt},
+  {key:"revenue",label:"業績（元）",fmt:fmtMoney},
+  {key:"roas",label:"報酬率",fmt:fmtRatio},
+  {key:"cpa",label:"每筆購買成本（元）",fmt:fmtMoney},
+  {key:"aov",label:"平均訂單金額（元）",fmt:fmtMoney}
+];
+function colValue(g,colKey,overall){
+  var a=g.agg,d=derive(a);
+  switch(colKey){
+    case "share": return (a.spend_has&&overall.spend)?a.spend/overall.spend:null;
+    case "ctr": return d.ctr;
+    case "roas": return d.roas;
+    case "cpa": return d.cpa;
+    case "aov": return d.aov;
+    default: return a[colKey+"_has"]?a[colKey]:null;
+  }
+}
+function sortedRows(tableKey,rows,overall){
+  var s=state.sort[tableKey];
+  var arr=rows.slice();
+  if(!s){
+    if(tableKey==="week") arr.sort(function(a,b){ return a.dims[0].sortKey-b.dims[0].sortKey; });
+    else arr.sort(function(a,b){ return (b.agg.spend||0)-(a.agg.spend||0); });
+    return arr;
+  }
+  arr.sort(function(a,b){
+    var va,vb;
+    if(s.key==="dim0"){ va=a.dims[0].sortKey; vb=b.dims[0].sortKey; }
+    else if(s.key==="dim1"){ va=a.dims[1]?a.dims[1].sortKey:""; vb=b.dims[1]?b.dims[1].sortKey:""; }
+    else { va=colValue(a,s.key,overall); vb=colValue(b,s.key,overall); }
+    if(va==null&&vb==null) return 0;
+    if(va==null) return 1;
+    if(vb==null) return -1;
+    if(typeof va==="string") return s.dir*va.localeCompare(vb,"zh-Hant");
+    return s.dir*(va-vb);
+  });
+  return arr;
+}
+var currentResult=null;
+var ADVANCED_TABLE_KEYS=["audience","placement","matAud","matPlace"];
+function renderTabs(result){
+  $("tabs").innerHTML=TABLES.filter(function(t){
+    return ADVANCED_TABLE_KEYS.indexOf(t.key)>=0;
+  }).map(function(t){
+    var n=tableAvailable(t)?result.tables[t.key].length:0;
+    return '<button type="button" role="tab" class="tab'+(t.key===state.activeTab?" on":"")+
+      '" data-tab="'+t.key+'" aria-selected="'+(t.key===state.activeTab)+'">'+
+      esc(t.label)+'<span class="n">'+n+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"),function(btn){
+    btn.addEventListener("click",function(){
+      state.activeTab=btn.getAttribute("data-tab");
+      renderTabs(currentResult); renderTable(currentResult);
+    });
+  });
+}
+function renderTable(result){
+  var t=TABLES.filter(function(x){ return x.key===state.activeTab; })[0];
+  var wrap=$("tableWrap");
+  if(!tableAvailable(t)){
+    var need=t.dims.filter(function(dk){
+      return dk==="week"?state.mapping.date<0:state.mapping[dk]<0;
+    }).map(dimLabel).join("、");
+    wrap.innerHTML='<div class="empty-table">這張表需要「'+esc(need)+'」欄位，這份報表沒有，或尚未在上方欄位對應選好。</div>';
+    $("tableCount").textContent="";
+    return;
+  }
+  var rows=sortedRows(t.key,result.tables[t.key],result.overall);
+  var q=state.search.trim().toLowerCase();
+  var shown=q?rows.filter(function(g){
+    return g.dims.some(function(d){ return d.label.toLowerCase().indexOf(q)>=0; });
+  }):rows;
+  $("tableCount").textContent="共 "+rows.length+" 列"+(q?"，篩選後 "+shown.length+" 列":"");
+  if(!shown.length){
+    wrap.innerHTML='<div class="empty-table">'+(q?"找不到符合關鍵字的列。":"沒有可整理的資料列。")+"</div>";
+    return;
+  }
+  var s=state.sort[t.key];
+  function arrow(key){
+    if(!s||s.key!==key) return "";
+    return s.dir===1?" ▲":" ▼";
+  }
+  var head="<tr>"+t.dims.map(function(dk,i){
+    return '<th class="dim"><button type="button" data-sort="dim'+i+'">'+esc(dimLabel(dk))+arrow("dim"+i)+"</button></th>";
+  }).join("")+COLUMNS.map(function(c){
+    return '<th><button type="button" data-sort="'+c.key+'">'+esc(c.label)+arrow(c.key)+"</button></th>";
+  }).join("")+"</tr>";
+  var maxSpend=Math.max.apply(null,shown.map(function(g){ return g.agg.spend||0; }).concat([0]));
+  var body=shown.map(function(g){
+    var tds=g.dims.map(function(d,i){
+      return '<td class="'+(i===0?"dim":"dim2")+'">'+esc(d.label)+"</td>";
+    }).join("");
+    tds+=COLUMNS.map(function(c){
+      var v=colValue(g,c.key,result.overall);
+      var text=c.fmt(v);
+      if(c.key==="spend"&&v!=null&&maxSpend>0){
+        return '<td><span class="bar-cell"><span class="mini-bar"><i style="width:'+
+          Math.max(2,Math.round(v/maxSpend*100))+'%"></i></span>'+esc(text)+"</span></td>";
+      }
+      if(v===0) return '<td><span class="zero">0</span></td>';
+      if(v!=null&&v<0) return '<td><span class="neg">'+esc(text)+"</span></td>";
+      return "<td>"+esc(text)+"</td>";
+    }).join("");
+    return "<tr>"+tds+"</tr>";
+  }).join("");
+  var o=result.overall,od=derive(o);
+  var totalRow='<tr class="total"><td class="dim">整檔合計</td>'+
+    (t.dims.length>1?"<td></td>":"")+
+    COLUMNS.map(function(c){
+      var v;
+      if(c.key==="share") v=o.spend_has?1:null;
+      else if(c.key==="ctr") v=od.ctr;
+      else if(c.key==="roas") v=od.roas;
+      else if(c.key==="cpa") v=od.cpa;
+      else if(c.key==="aov") v=od.aov;
+      else v=o[c.key+"_has"]?o[c.key]:null;
+      return "<td>"+esc(c.fmt(v))+"</td>";
+    }).join("")+"</tr>";
+  wrap.innerHTML="<table><thead>"+head+"</thead><tbody>"+body+totalRow+"</tbody></table>";
+  Array.prototype.forEach.call(wrap.querySelectorAll("th button[data-sort]"),function(btn){
+    btn.addEventListener("click",function(){
+      var key=btn.getAttribute("data-sort");
+      var cur=state.sort[t.key];
+      if(cur&&cur.key===key) cur.dir=-cur.dir;
+      else state.sort[t.key]={key:key,dir:(key.indexOf("dim")===0?1:-1)};
+      renderTable(currentResult);
+    });
+  });
+}
+
+/* ---------- 畫面：加總檢查 ---------- */
+function sumAgg(rows){
+  var a=blankAgg();
+  rows.forEach(function(g){
+    a.rows+=g.agg.rows;
+    METRICS.forEach(function(m){
+      if(g.agg[m+"_has"]){ a[m]+=g.agg[m]; a[m+"_has"]=true; }
+    });
+  });
+  return a;
+}
+function diffText(a,b){
+  var parts=[];
+  [["spend","花費"],["revenue","業績"],["purchases","購買"],["impressions","曝光"]].forEach(function(pair){
+    var m=pair[0];
+    if(a[m+"_has"]||b[m+"_has"]){
+      var diff=(a[m]||0)-(b[m]||0);
+      parts.push(pair[1]+"差異 "+(Math.abs(diff)<0.005?"0":fmtMoney(diff)));
+    }
+  });
+  return parts.join("、");
+}
+function isAligned(a,b){
+  return ["spend","revenue","purchases","impressions"].every(function(m){
+    if(!a[m+"_has"]&&!b[m+"_has"]) return true;
+    return Math.abs((a[m]||0)-(b[m]||0))<0.01;
+  });
+}
+function renderChecks(result){
+  var o=result.overall;
+  var rowsHtml=[];
+  [["material","素材表加總"],["audience","受眾表加總"],["placement","版位表加總"],["week","每週表加總"]]
+  .forEach(function(pair){
+    var t=TABLES.filter(function(x){ return x.key===pair[0]; })[0];
+    if(!tableAvailable(t)){
+      rowsHtml.push('<div class="check-row"><span class="c-name">'+pair[1]+
+        '</span><span class="c-detail">缺少對應欄位，無法檢查</span><span class="c-status na">無法檢查</span></div>');
+      return;
+    }
+    if(pair[0]==="week"&&result.datedRows<o.rows){
+      var partial=sumAgg(result.tables.week);
+      rowsHtml.push('<div class="check-row"><span class="c-name">'+pair[1]+
+        '</span><span class="c-detail">有 '+(o.rows-result.datedRows)+' 列讀不到日期，未計入每週表；'+
+        esc(diffText(partial,o))+'</span><span class="c-status bad">日期不完整</span></div>');
+      return;
+    }
+    var s=sumAgg(result.tables[pair[0]]);
+    var ok=isAligned(s,o);
+    rowsHtml.push('<div class="check-row"><span class="c-name">'+pair[1]+
+      '</span><span class="c-detail">'+esc(diffText(s,o))+
+      '</span><span class="c-status '+(ok?"ok":"bad")+'">'+(ok?"✓ 對齊整檔":"✗ 有差異")+"</span></div>");
+  });
+  if(state.totalRow && state.campaignFilter==="__ALL__"){
+    var src=blankAgg(); addRow(src,state.totalRow);
+    var ok2=isAligned(o,src);
+    rowsHtml.push('<div class="check-row"><span class="c-name">來源合計列</span>'+
+      '<span class="c-detail">整檔與原報表合計列比較：'+esc(diffText(o,src))+
+      '</span><span class="c-status '+(ok2?"ok":"bad")+'">'+(ok2?"✓ 對齊":"✗ 有差異")+"</span></div>");
+  }else if(state.totalRow){
+    rowsHtml.push('<div class="check-row"><span class="c-name">來源合計列</span>'+
+      '<span class="c-detail">目前只看單一活動，不與原報表合計列比較</span><span class="c-status na">略過</span></div>');
+  }
+  $("checks").innerHTML=rowsHtml.join("");
+}
+
+function renderAll(){
+  currentResult=computeAll();
+  renderFileBar(currentResult);
+  setMainTab(state.mainTab);
+  renderSpend();
+  if(!state.materialRange.from&&state.dataMinDate){
+    state.materialRange.from=isoOf(state.dataMinDate);
+    state.materialRange.to=isoOf(state.dataMaxDate);
+  }
+  renderMaterials();
+  renderOverview(currentResult);
+  renderMapping();
+  if(ADVANCED_TABLE_KEYS.indexOf(state.activeTab)<0||
+     !tableAvailable(TABLES.filter(function(t){return t.key===state.activeTab;})[0])){
+    var firstOk=TABLES.filter(function(t){
+      return ADVANCED_TABLE_KEYS.indexOf(t.key)>=0&&tableAvailable(t);
+    })[0];
+    if(firstOk) state.activeTab=firstOk.key;
+  }
+  renderTabs(currentResult);
+  renderTable(currentResult);
+  renderChecks(currentResult);
+  renderHandfill();
+}
+
+/* ---------- 下載與複製 ---------- */
+function csvCell(v){
+  var s=v==null?"":String(v);
+  if(/[",\n\r]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function numCell(v,decimals){
+  if(v==null||!isFinite(v)) return "";
+  var f=Math.pow(10,decimals||0);
+  return String(Math.round(v*f)/f);
+}
+function buildCsv(result){
+  var o=result.overall,d=derive(o);
+  var lines=[];
+  function push(arr){ lines.push(arr.map(csvCell).join(",")); }
+  push(["廣告報表整理結果"+(state.isSample?"（範例資料）":"")]);
+  push(["來源檔案",state.fileName]);
+  if(state.sheetNames.length>1) push(["工作表",state.sheetName]);
+  if(state.campaignFilter!=="__ALL__") push(["廣告活動",state.campaignFilter]);
+  push(["資料列數",result.rowCount]);
+  push(["日期範圍",result.minDate?fmtDate(result.minDate)+" – "+fmtDate(result.maxDate):""]);
+  push([]);
+  push(["整檔總覽"]);
+  push(["花費（元）","業績（元）","報酬率","購買","每筆購買成本（元）","平均訂單金額（元）","曝光","觸及（各列加總）","連結點擊","點擊率","加入購物車"]);
+  push([numCell(o.spend_has?o.spend:null,2),numCell(o.revenue_has?o.revenue:null,2),numCell(d.roas,2),
+        numCell(o.purchases_has?o.purchases:null),numCell(d.cpa,2),numCell(d.aov,2),
+        numCell(o.impressions_has?o.impressions:null),numCell(o.reach_has?o.reach:null),
+        numCell(o.clicks_has?o.clicks:null),d.ctr==null?"":numCell(d.ctr*100,2)+"%",
+        numCell(o.addToCart_has?o.addToCart:null)]);
+  TABLES.forEach(function(t){
+    push([]);
+    push([t.label]);
+    if(!tableAvailable(t)){ push(["缺少欄位，無法產生"]); return; }
+    push(t.dims.map(dimLabel).concat(COLUMNS.map(function(c){ return c.label; })));
+    sortedRows(t.key,result.tables[t.key],o).forEach(function(g){
+      push(g.dims.map(function(x){ return x.label; }).concat(COLUMNS.map(function(c){
+        var v=colValue(g,c.key,o);
+        if(c.key==="share"||c.key==="ctr") return v==null?"":numCell(v*100,2)+"%";
+        if(c.key==="roas") return numCell(v,2);
+        if(c.key==="spend"||c.key==="revenue"||c.key==="cpa"||c.key==="aov") return numCell(v,2);
+        return numCell(v);
+      })));
+    });
+    push(["整檔合計"].concat(t.dims.length>1?[""]:[]).concat(COLUMNS.map(function(c){
+      var v;
+      if(c.key==="share") v=o.spend_has?1:null;
+      else if(c.key==="ctr") v=d.ctr;
+      else if(c.key==="roas") v=d.roas;
+      else if(c.key==="cpa") v=d.cpa;
+      else if(c.key==="aov") v=d.aov;
+      else v=o[c.key+"_has"]?o[c.key]:null;
+      if(c.key==="share"||c.key==="ctr") return v==null?"":numCell(v*100,2)+"%";
+      if(c.key==="roas") return numCell(v,2);
+      return numCell(v,2);
+    })));
+  });
+  push([]);
+  push(["加總檢查"]);
+  [["material","素材表"],["audience","受眾表"],["placement","版位表"],["week","每週表"]].forEach(function(pair){
+    var t=TABLES.filter(function(x){ return x.key===pair[0]; })[0];
+    if(!tableAvailable(t)){ push([pair[1],"缺少欄位，無法檢查"]); return; }
+    var s=sumAgg(result.tables[pair[0]]);
+    push([pair[1],isAligned(s,o)?"對齊整檔":"有差異",diffText(s,o)]);
+  });
+  return lines.join("\r\n");
+}
+function downloadText(filename,text){
+  var blob=new Blob(["\uFEFF"+text],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },2000);
+}
+function buildSummary(result){
+  var o=result.overall,d=derive(o);
+  var lines=[];
+  lines.push("【廣告報表摘要】"+(state.isSample?"（範例資料）":""));
+  lines.push("來源："+state.fileName+
+    (result.minDate?"　"+fmtDate(result.minDate)+" – "+fmtDate(result.maxDate):"")+
+    "　共 "+result.rowCount+" 列");
+  if(state.campaignFilter!=="__ALL__") lines.push("活動："+state.campaignFilter);
+  lines.push("花費 "+fmtMoney(o.spend_has?o.spend:null)+" 元｜業績 "+fmtMoney(o.revenue_has?o.revenue:null)+
+    " 元｜報酬率 "+fmtRatio(d.roas)+"｜購買 "+fmtInt(o.purchases_has?o.purchases:null)+" 筆");
+  lines.push("每筆購買成本 "+fmtMoney(d.cpa)+" 元｜平均訂單金額 "+fmtMoney(d.aov)+
+    " 元｜曝光 "+fmtInt(o.impressions_has?o.impressions:null)+
+    "｜連結點擊 "+fmtInt(o.clicks_has?o.clicks:null)+
+    "｜加入購物車 "+fmtInt(o.addToCart_has?o.addToCart:null));
+  function topLine(tableKey,label){
+    var rows=result.tables[tableKey];
+    if(!rows||!rows.length) return;
+    var best=rows.slice().sort(function(a,b){ return (b.agg.spend||0)-(a.agg.spend||0); })[0];
+    var bd=derive(best.agg);
+    lines.push(label+"花費最高："+best.dims[0].label+"（花費 "+fmtMoney(best.agg.spend)+
+      " 元，購買 "+fmtInt(best.agg.purchases_has?best.agg.purchases:null)+
+      " 筆，報酬率 "+fmtRatio(bd.roas)+"）");
+  }
+  if(state.mapping.material>=0) topLine("material","素材");
+  if(state.mapping.audience>=0) topLine("audience","受眾");
+  if(state.mapping.placement>=0) topLine("placement","版位");
+  var checksOk=["material","audience","placement","week"].every(function(k){
+    var t=TABLES.filter(function(x){ return x.key===k; })[0];
+    if(!tableAvailable(t)) return true;
+    return isAligned(sumAgg(result.tables[k]),o);
+  });
+  lines.push("加總檢查："+(checksOk?"各表加總對齊整檔":"有差異，請看工具內的加總檢查"));
+  return lines.join("\n");
+}
+
+/* ---------- 範例資料（明確標示，非真實報表） ---------- */
+function sampleData(){
+  /* 純示範用的合成數字：四週（週一到週日）每日花費為整數，
+     最後三天的素材曝光／點擊也是整數，方便對照 CTR 計算。
+     這是範例資料，不是真實報表。 */
+  var headers=["日期","廣告活動名稱","廣告組合名稱","廣告名稱","版位","花費金額","曝光次數","觸及人數","連結點擊次數","加入購物車","購買","購買價值"];
+  var materials=["圖片素材A","圖片素材B","圖片素材C","影片素材"];
+  var audiences=["興趣受眾","再行銷受眾"];
+  var placements=["facebook_feed","instagram_reels","threads_feed"];
+  var spendShare=[0.30,0.25,0.25,0.20];
+  var rows=[headers];
+  var dailySpend={};
+  var weekdaySpend=[1200,1100,1000,1050,1300,900,800];
+  var sampleStart=new Date(2026,0,5);
+  for(var i=0;i<28;i++){
+    var d0=new Date(sampleStart.getFullYear(),sampleStart.getMonth(),sampleStart.getDate()+i);
+    dailySpend[isoOf(d0)]=weekdaySpend[i%7]+Math.floor(i/7)*50;
+  }
+  /* 最後三天每支素材的曝光／點擊合計（示範 CTR 計算） */
+  var matTotals=[[12000,180],[8000,96],[10000,150],[15000,450]];
+  function split3(total,idx){
+    var a=Math.round(total*0.34),b=Math.round(total*0.33);
+    return [a,b,total-a-b][idx];
+  }
+  Object.keys(dailySpend).sort().forEach(function(iso,dayIdx){
+    var d=dateFromIso(iso);
+    var total=dailySpend[iso];
+    var assigned=0;
+    materials.forEach(function(mat,m){
+      var spend=m===materials.length-1?total-assigned:Math.round(total*spendShare[m]);
+      assigned+=spend;
+      var impressions,clicks;
+      var lastStart=new Date(2026,0,30),lastEnd=new Date(2026,1,1);
+      if(d>=lastStart&&d<=lastEnd){
+        var idx=Math.round((d-lastStart)/86400000);
+        impressions=split3(matTotals[m][0],idx);
+        clicks=split3(matTotals[m][1],idx);
+      }else{
+        impressions=Math.round(spend*(14+m*3));
+        clicks=Math.max(0,Math.round(impressions*(0.010+m*0.004)));
+      }
+      var reach=Math.round(impressions*0.72);
+      var carts=Math.max(0,Math.round(clicks*0.05));
+      var purchases=Math.max(0,Math.round(carts*0.25));
+      var revenue=purchases*1000;
+      rows.push([iso,"範例案子",audiences[(dayIdx+m)%2],mat,placements[(dayIdx+m)%3],
+        spend,impressions,reach,clicks,carts,purchases,revenue]);
+    });
+  });
+  return rows;
+}
+
+/* ---------- PDF 確認預覽 ---------- */
+var PDF_GRID_MAX=150;
+function hidePdfPreview(){
+  state.pdf=null;
+  var el=$("pdfPreview");
+  if(el) el.classList.add("hidden");
+}
+function pdfCurrentTable(){
+  if(!state.pdf) return null;
+  return state.pdf.tables[state.pdf.selected];
+}
+/* 廣代章節 PDF：一頁一個案子，同一頁有每日表（日期＋花費）與
+   廣告名稱表（素材＋曝光／點擊）。兩張要一起整理，但不能加總在一起。 */
+function pdfTableKind(table){
+  var m=autoMap(table.headers);
+  if(m.date>=0&&m.spend>=0&&m.material<0) return "daily";
+  if(m.material>=0&&m.date<0&&(m.impressions>=0||m.clicks>=0)) return "material";
+  if(m.date>=0&&m.material>=0) return "both";
+  return "other";
+}
+function findPdfPair(tables,selectedIdx){
+  var sel=tables[selectedIdx];
+  if(!sel) return null;
+  var samePage=tables.filter(function(t){
+    return t.pages.some(function(p){ return sel.pages.indexOf(p)>=0; });
+  });
+  var daily=null,material=null;
+  samePage.forEach(function(t){
+    var kind=pdfTableKind(t);
+    if(kind==="daily"&&!daily) daily=t;
+    if(kind==="material"&&!material) material=t;
+  });
+  if(daily&&material&&daily!==material) return {daily:daily,material:material};
+  return null;
+}
+function renderPdfPreviewMeta(){
+  var pdf=state.pdf,table=pdfCurrentTable();
+  if(!pdf||!table) return;
+  var analysis=analyzePdfTable(table);
+  table._analysis=analysis;
+  $("pdfMeta").innerHTML=
+    '<span class="chip">'+esc(pdf.fileName)+"</span>"+
+    (pdf.fileSize?'<span class="chip">'+fmtBytes(pdf.fileSize)+"</span>":"")+
+    '<span class="chip">共 '+pdf.pageCount+" 頁</span>"+
+    (pdf.selectedPages&&pdf.selectedPages.length?
+      '<span class="chip">已解析第 '+pdf.selectedPages.join("、")+" 頁</span>":"")+
+    '<span class="chip">辨識到 '+pdf.tables.length+" 張表</span>"+
+    '<span class="chip req">目前這張 '+table.rows.length+" 列</span>"+
+    '<span class="chip">第 '+table.pages.join("、")+" 頁</span>"+
+    (table.label?'<span class="chip">'+esc(table.label)+"</span>":"");
+  var wrap=$("pdfTableWrap");
+  if(pdf.tables.length>1){
+    wrap.classList.remove("hidden");
+    $("pdfTableSelect").innerHTML=pdf.tables.map(function(t,i){
+      var cols=t.headers.slice(0,4).join("、")+(t.headers.length>4?"…":"");
+      return '<option value="'+i+'"'+(i===pdf.selected?" selected":"")+">第 "+
+        t.pages.join("、")+" 頁・"+esc(t.label||"表格")+"｜"+esc(cols)+
+        "（"+t.rows.length+" 列）</option>";
+    }).join("");
+  }else wrap.classList.add("hidden");
+  var pair=findPdfPair(pdf.tables,pdf.selected);
+  var pairNote=$("pdfPairNote");
+  if(pair){
+    pairNote.classList.remove("hidden");
+    pairNote.innerHTML="<b>已辨識到每日表＋素材表（同一頁、同一個案子）。</b>"+
+      "請用上面選單分別切換檢查兩張表的數字；按確認後兩張會一起整理——"+
+      "每日表進每日手填資料、素材表進素材手填資料，不會重複加總。";
+    $("pdfTableLabel").textContent="切換檢查每日表／素材表（兩張都會一起整理）";
+    $("pdfConfirmBtn").textContent="確認無誤，整理每日＋素材";
+  }else{
+    pairNote.classList.add("hidden");
+    pairNote.innerHTML="";
+    $("pdfTableLabel").textContent="這份 PDF 讀到多張表，請選要整理的那一張（不同表不會加在一起，避免重複計算）";
+    $("pdfConfirmBtn").textContent="確認無誤，開始整理";
+  }
+  $("pdfMapping").innerHTML=FIELDS.map(function(f){
+    var col=analysis.mapping[f.key];
+    if(col>=0) return '<span class="chip">'+esc(f.label)+" → "+esc(table.headers[col])+"</span>";
+    return '<span class="chip'+(f.key==="reach"?"":" miss")+'">'+esc(f.label)+"：缺少</span>";
+  }).join("");
+  var warn=$("pdfWarnings");
+  var items=analysis.warnings.slice();
+  if(pdfTableKind(table)==="daily"){
+    var dailyDates=table.rows.map(function(r){
+      return analysis.mapping.date>=0?parseDate(r[analysis.mapping.date]):null;
+    }).filter(function(d){ return !!d; });
+    if(table.rows.length>=8){
+      items.push("每日表已顯示 "+table.rows.length+" 列，廣代 PDF 的每日表只顯示前 8 列。若這次日期範圍超過一週，後面的日期可能已被切掉，請確認最後一列日期是不是這週的最後一天；不是的話，改篩一週重新下載。");
+    }
+    if(dailyDates.length){
+      var dMin=new Date(Math.min.apply(null,dailyDates));
+      var dMax=new Date(Math.max.apply(null,dailyDates));
+      if((dMax-dMin)/86400000>7){
+        items.push("每日表日期從 "+fmtDate(dMin)+" 到 "+fmtDate(dMax)+"，超過一週，請確認有沒有缺日期。");
+      }
+    }
+  }
+  if(!analysis.usable&&analysis.blockReason){
+    items.unshift("這張表不能整理："+analysis.blockReason+"。請換一張表，或改下載 CSV／Excel（.xlsx）再上傳。");
+  }
+  if(items.length){
+    warn.className="pdf-warn";
+    warn.innerHTML="<b>請特別檢查：</b><ul>"+items.map(function(w){
+      return "<li>"+esc(w)+"</li>";
+    }).join("")+"</ul>";
+  }else{
+    warn.className="pdf-warn ok";
+    warn.innerHTML="<b>沒有發現明顯問題。</b>仍請核對幾列數字和原 PDF 是否一致，再按確認。";
+  }
+  $("pdfConfirmBtn").disabled=!analysis.usable;
+  $("pdfGridNote").textContent=
+    "可直接點格子修改內容，右邊 ✕ 可刪除讀錯的列；標紅的格子是讀不出數字或日期。"+
+    (table.rows.length>PDF_GRID_MAX
+      ?"目前只顯示前 "+PDF_GRID_MAX+" 列供檢查，其餘 "+(table.rows.length-PDF_GRID_MAX)+" 列會原樣整理；列數很多時建議改用試算表檔核對。"
+      :"");
+}
+function pdfCellBad(table,mapping,col,value,row){
+  var v=value==null?"":String(value).trim();
+  if(!v) return false;
+  if(row&&isTotalRow(row)) return false;
+  var fieldKey=null;
+  FIELDS.forEach(function(f){ if(mapping[f.key]===col) fieldKey=f.key; });
+  if(!fieldKey) return false;
+  if(FIELD_BY_KEY[fieldKey].kind==="metric") return parseNumber(v)==null;
+  if(fieldKey==="date") return !parseDate(v);
+  return false;
+}
+function renderPdfGrid(){
+  var table=pdfCurrentTable();
+  if(!table) return;
+  var mapping=analyzePdfTable(table).mapping;
+  var shown=table.rows.slice(0,PDF_GRID_MAX);
+  var head="<tr>"+table.headers.map(function(h,i){
+    return '<th><input type="text" data-head="'+i+'" value="'+esc(h)+
+      '" aria-label="第 '+(i+1)+' 欄欄位名稱"></th>';
+  }).join("")+"<th>刪除</th></tr>";
+  var body=shown.map(function(row,r){
+    var tds=table.headers.map(function(_,c){
+      var v=row[c]==null?"":row[c];
+      var bad=pdfCellBad(table,mapping,c,v,row);
+      return '<td><input type="text" data-r="'+r+'" data-c="'+c+'" value="'+esc(v)+'"'+
+        (bad?' class="bad" title="這格讀不出數字或日期，請檢查"':"")+
+        ' aria-label="第 '+(r+1)+" 列第 "+(c+1)+' 欄"></td>';
+    }).join("");
+    return "<tr>"+tds+'<td><button type="button" class="pdf-del" data-del="'+r+
+      '" aria-label="刪除第 '+(r+1)+' 列">✕</button></td></tr>';
+  }).join("");
+  $("pdfGridWrap").innerHTML='<table class="pdf-grid"><thead>'+head+"</thead><tbody>"+body+"</tbody></table>";
+}
+function renderPdfPreview(){
+  if(!state.pdf) return;
+  $("pdfCancelBtn").textContent=
+    (state.pdfJob&&state.pdfJob.pages.length)?"返回頁面選擇":"取消，換一份檔案";
+  $("pdfPreview").classList.remove("hidden");
+  $("step1").classList.remove("on");
+  $("step2").classList.add("on");
+  $("step3").classList.remove("on");
+  renderPdfPreviewMeta();
+  renderPdfGrid();
+}
+/* ---------- PDF 逐頁掃描、頁面選擇、只解析勾選頁 ---------- */
+function pdfYield(){
+  return new Promise(function(resolve){ setTimeout(resolve,0); });
+}
+/* 取消時讓正在等待的逐頁讀取立刻結束，不留著資料等它自己跑完 */
+function pdfRace(job,promise){
+  return Promise.race([promise,job.cancelPromise]);
+}
+function setPdfProgress(done,total,text){
+  var pct=total>0?Math.round(done/total*100):0;
+  $("pdfProgressBar").style.width=pct+"%";
+  $("pdfProgressWrap").setAttribute("aria-valuenow",String(pct));
+  if(text!=null) $("pdfProgressText").textContent=text;
+}
+function pdfJobMetaHtml(job){
+  return '<span class="chip">'+esc(job.fileName)+"</span>"+
+    '<span class="chip">檔案大小 '+fmtBytes(job.size)+"</span>"+
+    '<span class="chip">'+(job.pageCount?"共 "+job.pageCount+" 頁":"頁數讀取中…")+"</span>"+
+    '<span class="chip">只讀文字，不處理圖片</span>';
+}
+function renderPdfPageList(job){
+  var list=$("pdfPageList");
+  list.innerHTML=job.pages.map(function(p){
+    var sub=[];
+    if(p.title&&p.title!==p.label) sub.push("頁面標題："+p.title);
+    if(p.campaigns.length>1) sub.push("活動："+p.campaigns.join("、"));
+    if(p.hasTable){
+      p.tables.forEach(function(t,i){
+        sub.push("表格 "+(i+1)+"："+t.headers.join("、")+"（約 "+t.rowsEst+" 列）");
+      });
+    }else{
+      sub.push(p.charCount<20?"讀不到文字，可能是圖片頁":"讀不到可辨識的表格欄位");
+    }
+    var disabled=!p.hasTable||job.phase==="parse";
+    return '<label class="page-item'+(p.hasTable?"":" disabled")+'">'+
+      '<input type="checkbox" data-page="'+p.page+'"'+
+      (p.selected?" checked":"")+(disabled?" disabled":"")+
+      ' aria-label="勾選第 '+p.page+' 頁">'+
+      '<span><span class="p-title">第 '+p.page+" 頁・"+esc(p.label)+"</span>"+
+      '<span class="p-sub">'+esc(sub.join("　"))+"</span></span></label>";
+  }).join("");
+}
+function updatePdfSelectionUi(job){
+  var selected=job.pages.filter(function(p){ return p.selected&&p.hasTable; }).length;
+  var withTable=job.pages.filter(function(p){ return p.hasTable; }).length;
+  var btn=$("pdfParseBtn");
+  btn.disabled=selected===0;
+  btn.textContent=selected?("解析勾選的 "+selected+" 頁"):"解析勾選的頁面";
+  setPdfProgress(job.pageCount,job.pageCount,
+    "掃描完成："+job.pageCount+" 頁中有 "+withTable+" 頁辨識到表格，目前勾選 "+selected+
+    " 頁。預設只勾第一頁有表格的頁，不同活動或不同頁不會自動加總。");
+}
+function renderPdfJob(){
+  var job=state.pdfJob;
+  if(!job) return;
+  $("pdfJob").classList.remove("hidden");
+  $("pdfJobMeta").innerHTML=pdfJobMetaHtml(job);
+  var titles={
+    warn:["開始前請確認","這份 PDF 較大，先確認這台裝置的狀況再開始掃描。"],
+    scan:["正在掃描 PDF","逐頁讀取標題與表格欄位，只讀文字與位置，不渲染、不解碼圖片，也不會上傳或保存。"],
+    select:["選擇要整理的頁面","勾選要整理的頁或活動，工具只會解析勾選的頁；不同活動或不同頁的表分開整理，不會自動加總。"],
+    parse:["正在解析勾選的頁面","只解析勾選的頁，逐頁讀取文字與位置，不處理圖片。"]
+  };
+  var t=titles[job.phase]||titles.scan;
+  $("pdfJobTitle").textContent=t[0];
+  $("pdfJobHint").textContent=t[1];
+  var warn=$("pdfJobWarn");
+  if(job.notice){
+    warn.className="pdf-warn";
+    warn.innerHTML=job.notice;
+  }else{
+    warn.className="pdf-warn hidden";
+    warn.innerHTML="";
+  }
+  var showList=job.phase==="select"||job.phase==="parse";
+  $("pdfPageList").classList.toggle("hidden",!showList);
+  $("pdfMergeWrap").classList.toggle("hidden",job.phase!=="select");
+  $("pdfParseBtn").classList.toggle("hidden",job.phase!=="select");
+  $("pdfSelectAllBtn").classList.toggle("hidden",job.phase!=="select");
+  $("pdfSelectNoneBtn").classList.toggle("hidden",job.phase!=="select");
+  $("pdfContinueBtn").classList.toggle("hidden",job.phase!=="warn");
+  $("pdfJobCancelBtn").textContent=
+    job.phase==="select"?"取消，換一份檔案":"取消處理";
+  if(showList) renderPdfPageList(job);
+  if(job.phase==="select") updatePdfSelectionUi(job);
+  if(job.phase==="warn") setPdfProgress(0,0,"尚未開始掃描。");
+}
+function cancelPdfJob(silent){
+  var job=state.pdfJob;
+  if(job){
+    job.cancelled=true;
+    if(job._cancelResolve) job._cancelResolve();
+    closePdfDocument(job);
+    state.pdfJob=null;
+  }
+  var el=$("pdfJob");
+  if(el) el.classList.add("hidden");
+  if(!silent){
+    clearError();
+    if(!currentResult){
+      $("step1").classList.add("on");
+      $("step2").classList.remove("on");
+      $("step3").classList.remove("on");
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+    toast("已取消，PDF 資料沒有被保存");
+  }
+}
+function pdfErrorHtml(e){
+  var msg=(e&&e.message)||"";
+  if(e&&e.code==="pdf-password"){
+    return "<b>讀不到這份 PDF。</b>"+esc(msg);
+  }
+  if(/函式庫載入失敗/.test(msg)){
+    return "<b>PDF 讀取元件載入失敗。</b>請確認網路連線後再試，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b> 上傳。";
+  }
+  if(e&&e.code==="pdf-too-many-pages"){
+    return "<b>這份 PDF 頁數太多，超過工具可處理的範圍。</b>"+esc(msg)+
+      "請改下載 <b>CSV</b> 或 <b>Excel（.xlsx）</b>，或只匯出需要的頁面後再試。";
+  }
+  if((e&&e.name==="RangeError")||/out of memory|allocation failed|memory|worker.*(terminat|destroy)/i.test(msg)){
+    return "<b>這台裝置記憶體不足，PDF 處理已中斷，沒有產生任何結果。</b>"+
+      "工具已逐頁只讀文字、不處理圖片，但這份檔案仍超出這台裝置可負荷的範圍。"+
+      "請改用電腦開啟同一份 PDF，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b>，"+
+      "或在下載時降低圖片品質、只匯出需要的頁面後再試。";
+  }
+  if(/invalid pdf|missing pdf|no pdf header|invalid or corrupted/i.test(msg)){
+    return "<b>這份檔案不是有效的 PDF，或已經損壞。</b>請重新下載後再試，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b> 上傳。";
+  }
+  return "<b>這份 PDF 讀取失敗，沒有產生任何結果。</b>檔案可能已損壞，或這台裝置記憶體不足。"+
+    "請改用電腦開啟，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b> 上傳，數字也會準很多。";
+}
+function finishPdfJobError(job,html){
+  if(state.pdfJob===job) state.pdfJob=null;
+  $("pdfJob").classList.add("hidden");
+  if(!currentResult){
+    $("step1").classList.add("on");
+    $("step2").classList.remove("on");
+    $("step3").classList.remove("on");
+  }
+  showError(html);
+}
+async function startPdfScan(job){
+  job.phase="scan";
+  job.notice="";
+  renderPdfJob();
+  setPdfProgress(0,0,"正在開啟 PDF（"+fmtBytes(job.size)+"）…");
+  $("pdfJob").scrollIntoView({behavior:"smooth",block:"start"});
+  var doc=null;
+  try{
+    doc=await pdfRace(job,openPdfDocument(job.file,job));
+    if(job.cancelled||state.pdfJob!==job) return;
+    job.pageCount=doc.numPages;
+    if(job.pageCount>PDF_MAX_PAGES){
+      var err=new Error("這份 PDF 共 "+job.pageCount+" 頁，上限是 "+PDF_MAX_PAGES+" 頁。");
+      err.code="pdf-too-many-pages";
+      throw err;
+    }
+    renderPdfJob();
+    setPdfProgress(0,job.pageCount,"共 "+job.pageCount+" 頁，開始逐頁掃描…");
+    for(var p=1;p<=job.pageCount;p++){
+      if(job.cancelled||state.pdfJob!==job) return;
+      var items=await pdfRace(job,pdfPageItems(doc,p));
+      if(job.cancelled||state.pdfJob!==job) return;
+      var summary=summarizePdfPage(p,items);
+      items=null;
+      job.pages.push(summary);
+      job.totalChars+=summary.charCount;
+      var found=job.pages.filter(function(x){ return x.hasTable; }).length;
+      setPdfProgress(p,job.pageCount,
+        "正在掃描第 "+p+" / "+job.pageCount+" 頁…目前找到 "+found+" 頁有表格。");
+      if(p%3===0) await pdfYield();
+    }
+  }catch(e){
+    if(job.cancelled||state.pdfJob!==job) return;
+    finishPdfJobError(job,pdfErrorHtml(e));
+    return;
+  }finally{
+    await closePdfDocument(job);
+  }
+  if(job.cancelled||state.pdfJob!==job) return;
+  var withTable=job.pages.filter(function(x){ return x.hasTable; });
+  if(!withTable.length){
+    if(job.totalChars<20){
+      finishPdfJobError(job,
+        "<b>這份 PDF 讀不到文字。</b>它可能是掃描圖片或截圖，沒有文字層，工具無法辨識表格，也不會猜數字。"+
+        "請改下載 <b>CSV</b> 或 <b>Excel（.xlsx）</b> 再上傳。");
+    }else{
+      finishPdfJobError(job,
+        "<b>掃描完 "+job.pageCount+" 頁，辨識不到可整理的表格。</b>"+
+        "可能是版面太複雜，或欄位名稱不在工具認識的範圍。為避免讀錯數字，"+
+        "請改下載 <b>CSV</b> 或 <b>Excel（.xlsx）</b> 再上傳。");
+    }
+    return;
+  }
+  withTable[0].selected=true;
+  job.phase="select";
+  renderPdfJob();
+  $("pdfJob").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("掃描完成，請勾選要整理的頁面");
+}
+async function parseSelectedPdfPages(){
+  var job=state.pdfJob;
+  if(!job||job.phase!=="select") return;
+  var selected=job.pages.filter(function(p){ return p.selected&&p.hasTable; });
+  if(!selected.length){
+    job.notice="<b>還沒有勾選任何頁面。</b>請先勾選要整理的頁或活動。";
+    renderPdfJob();
+    return;
+  }
+  var merge=$("pdfMergeCheck").checked;
+  job.phase="parse";
+  job.notice="";
+  renderPdfJob();
+  setPdfProgress(0,selected.length,"準備解析勾選的 "+selected.length+" 頁…");
+  var pagesData=[];
+  try{
+    var doc=await pdfRace(job,openPdfDocument(job.file,job));
+    if(job.cancelled||state.pdfJob!==job) return;
+    for(var i=0;i<selected.length;i++){
+      if(job.cancelled||state.pdfJob!==job) return;
+      var summary=selected[i];
+      var items=await pdfRace(job,pdfPageItems(doc,summary.page));
+      if(job.cancelled||state.pdfJob!==job) return;
+      pagesData.push({page:summary.page,label:summary.label,items:items});
+      setPdfProgress(i+1,selected.length,
+        "正在解析第 "+summary.page+" 頁（勾選的第 "+(i+1)+" / "+selected.length+" 頁）…");
+      await pdfYield();
+    }
+  }catch(e){
+    if(job.cancelled||state.pdfJob!==job) return;
+    job.phase="select";
+    job.notice=pdfErrorHtml(e)+" 可以減少勾選頁數後再試。";
+    renderPdfJob();
+    return;
+  }finally{
+    await closePdfDocument(job);
+  }
+  if(job.cancelled||state.pdfJob!==job) return;
+  var tables=extractTablesFromPages(pagesData,merge);
+  pagesData=null;
+  if(!tables.length){
+    job.phase="select";
+    job.notice="<b>勾選的頁面辨識不到表格資料列。</b>請換一頁試試，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b> 上傳。";
+    renderPdfJob();
+    return;
+  }
+  var usable=tables.map(function(t,i){
+    var a=analyzePdfTable(t);
+    var matched=FIELDS.filter(function(f){ return a.mapping[f.key]>=0; }).length;
+    return {index:i,usable:a.usable,score:matched*10000+t.rows.length,
+            firstPage:t.pages[0],reason:a.blockReason};
+  }).filter(function(x){ return x.usable; });
+  if(!usable.length){
+    var reason=analyzePdfTable(tables[0]).blockReason||"欄位無法辨識";
+    job.phase="select";
+    job.notice="<b>勾選頁面的表格讀不準，已停止整理。</b>原因："+esc(reason)+
+      "。請換一頁試試，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b> 上傳，避免用到錯的數字。";
+    renderPdfJob();
+    return;
+  }
+  var earliest=Math.min.apply(null,usable.map(function(x){ return x.firstPage; }));
+  usable=usable.filter(function(x){ return x.firstPage===earliest; });
+  usable.sort(function(a,b){ return b.score-a.score; });
+  clearError();
+  state.pdf={
+    fileName:job.fileName,fileSize:job.size,pageCount:job.pageCount,
+    selectedPages:selected.map(function(p){ return p.page; }),
+    tables:tables,selected:usable[0].index
+  };
+  job.phase="preview";
+  $("pdfJob").classList.add("hidden");
+  renderPdfPreview();
+  $("pdfPreview").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("已解析勾選頁面，請先確認資料");
+}
+async function handlePdf(file){
+  cancelPdfJob(true);
+  hidePdfPreview();
+  clearError();
+  $("pdfMergeCheck").checked=false;
+  var job={
+    file:file,fileName:file.name||"報表.pdf",size:file.size,
+    pageCount:0,pages:[],totalChars:0,phase:"scan",notice:"",
+    cancelled:false,doc:null,loadingTask:null,transport:null,
+    cancelPromise:null,_cancelResolve:null
+  };
+  job.cancelPromise=new Promise(function(resolve){ job._cancelResolve=resolve; });
+  state.pdfJob=job;
+  $("step1").classList.remove("on");
+  $("step2").classList.add("on");
+  $("step3").classList.remove("on");
+  var deviceMemory=navigator.deviceMemory||0;
+  if(deviceMemory&&deviceMemory<=2&&file.size>60*1024*1024){
+    job.phase="warn";
+    job.notice="<b>這台裝置可用記憶體較少，這份 PDF 有 "+fmtBytes(file.size)+"，掃描可能失敗或頁面被系統關閉。</b>"+
+      "工具會逐頁只讀文字、不處理圖片，也可以隨時取消；但若中斷，不會產生結果。"+
+      "較穩的做法是改用電腦開啟，或改下載 <b>CSV</b>／<b>Excel（.xlsx）</b>。";
+    renderPdfJob();
+    $("pdfJob").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  await startPdfScan(job);
+}
+
+/* ---------- 案子設定 / 每週花費 / 素材表現（主要流程） ---------- */
+var WEEKDAY_CHARS=["一","二","三","四","五","六","日"];
+function isoOf(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dateFromIso(s){
+  if(!s) return null;
+  var m=String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(!m) return null;
+  return validDate(+m[1],+m[2],+m[3]);
+}
+function fmtMD(d){ return d?(d.getMonth()+1)+"/"+d.getDate():"—"; }
+function fmtMD2(d){
+  return d?String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0"):"—";
+}
+function fmtNT(n){
+  if(n==null||!isFinite(n)) return "—";
+  var r=Math.round(n);
+  return (r<0?"-NT$":"NT$")+Math.abs(r).toLocaleString("en-US");
+}
+function taxMultiplier(){
+  var s=isFinite(state.serviceRate)?state.serviceRate:0;
+  var t=isFinite(state.taxRate)?state.taxRate:0;
+  return (1+s/100)*(1+t/100);
+}
+function editKey(iso){ return state.campaignFilter+"|"+iso; }
+function clearMaterialImages(){
+  Object.keys(state.materialImages).forEach(function(k){
+    try{ URL.revokeObjectURL(state.materialImages[k]); }catch(e){}
+  });
+  state.materialImages={};
+}
+function resetCaseForNewData(){
+  state.caseName=""; state.caseNameManual=false;
+  state.startDate=""; state.startManual=false;
+  state.budget=null;
+  state.dailyEdits={};
+  clearMaterialImages();
+  state.materialRange={preset:"all",from:"",to:""};
+  state.materialSort="ctr";
+  state.mainTab="spend";
+  state.pdfMaterialTable=null;
+  state.handfillFrom=""; state.handfillTo="";
+  state.copiedDaily=false; state.copiedMat=false;
+}
+function deriveCaseDefaults(){
+  var minDate=null,maxDate=null;
+  if(state.mapping.date>=0){
+    state.rows.forEach(function(row){
+      var d=parseDate(cellOf(row,"date"));
+      if(!d) return;
+      if(!minDate||d<minDate) minDate=d;
+      if(!maxDate||d>maxDate) maxDate=d;
+    });
+  }
+  state.dataMinDate=minDate; state.dataMaxDate=maxDate;
+  if(state.isSample){
+    if(!state.caseNameManual) state.caseName="範例案子";
+    if(state.budget==null) state.budget=50000;
+  }else if(!state.caseName&&!state.caseNameManual){
+    var names={};
+    if(state.mapping.campaign>=0){
+      state.rows.forEach(function(r){ names[dimValue(r,"campaign")]=true; });
+    }
+    var list=Object.keys(names);
+    if(list.length===1&&list[0]!=="（未標示）") state.caseName=list[0];
+    else{
+      var base=state.fileName.replace(/\.[^.]+$/,"").trim();
+      if(base&&base!=="貼上的資料") state.caseName=base;
+    }
+  }
+  if(!state.startDate&&!state.startManual&&minDate) state.startDate=isoOf(minDate);
+}
+function syncSetupInputs(){
+  function setIfIdle(id,value){
+    var el=$(id);
+    if(el&&document.activeElement!==el) el.value=value==null?"":value;
+  }
+  setIfIdle("caseNameInput",state.caseName);
+  setIfIdle("startDateInput",state.startDate);
+  setIfIdle("budgetInput",state.budget==null?"":state.budget);
+  setIfIdle("serviceRateInput",state.serviceRate);
+  setIfIdle("taxRateInput",state.taxRate);
+  var mult=taxMultiplier();
+  $("multiplierText").innerHTML=
+    "含稅＆服務費換算：單日花費（未稅）× (1＋服務費 "+esc(String(state.serviceRate))+"%) × (1＋稅 "+
+    esc(String(state.taxRate))+"%) ＝ <b>× "+mult.toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+"</b>，四捨五入到元。"+
+    "服務費請依合約填寫（預設 0，不填就只加稅）；稅率預設 5%，不同時直接改上面兩格。";
+}
+function computeWeeks(){
+  var mult=taxMultiplier();
+  var daily={},minDate=null,maxDate=null,undatedCount=0,undatedSpend=0;
+  if(state.mapping.date>=0&&state.mapping.spend>=0){
+    filteredRows().forEach(function(row){
+      var spend=parseNumber(cellOf(row,"spend"));
+      if(spend==null) return;
+      var d=parseDate(cellOf(row,"date"));
+      if(!d){ undatedCount++; undatedSpend+=spend; return; }
+      var iso=isoOf(d);
+      if(!daily[iso]) daily[iso]={date:d,value:0,rows:0};
+      daily[iso].value+=spend;
+      daily[iso].rows++;
+      if(!minDate||d<minDate) minDate=d;
+      if(!maxDate||d>maxDate) maxDate=d;
+    });
+  }
+  var model={weeks:[],minDate:minDate,maxDate:maxDate,totalAll:0,taxedAll:0,
+    undatedCount:undatedCount,undatedSpend:undatedSpend,editCount:0,missingCount:0,
+    hasData:!!minDate};
+  if(!minDate) return model;
+  var start=dateFromIso(state.startDate);
+  var firstMon=mondayOf(minDate),lastMon=mondayOf(maxDate);
+  var cum=0,cumTaxed=0;
+  for(var mon=new Date(firstMon);mon<=lastMon;mon.setDate(mon.getDate()+7)){
+    var week={monday:new Date(mon),days:[],total:0,taxedTotal:0};
+    for(var i=0;i<7;i++){
+      var d=new Date(mon); d.setDate(d.getDate()+i);
+      var iso=isoOf(d);
+      var src=daily[iso];
+      var key=editKey(iso);
+      var edited=Object.prototype.hasOwnProperty.call(state.dailyEdits,key);
+      var beforeStart=!!(start&&start<=maxDate&&d<start);
+      var value=beforeStart?0:(edited?state.dailyEdits[key]:(src?src.value:0));
+      var missing=!beforeStart&&!src&&!edited;
+      if(edited&&!beforeStart) model.editCount++;
+      if(missing) model.missingCount++;
+      var taxed=Math.round(value*mult);
+      week.days.push({date:d,iso:iso,value:value,taxed:taxed,missing:missing,
+        edited:edited&&!beforeStart,beforeStart:beforeStart,sourceRows:src?src.rows:0});
+      week.total+=value;
+      week.taxedTotal+=taxed;
+    }
+    cum+=week.total; cumTaxed+=week.taxedTotal;
+    week.cum=cum; week.cumTaxed=cumTaxed;
+    week.remain=state.budget==null?null:state.budget-cum;
+    model.weeks.push(week);
+  }
+  model.totalAll=cum; model.taxedAll=cumTaxed;
+  model.remain=state.budget==null?null:state.budget-cum;
+  return model;
+}
+var currentWeeks=null;
+function spendTitleHtml(){
+  var start=dateFromIso(state.startDate);
+  if(start) return "廣告花費 <span class=\"start-part\">"+fmtMD(start)+"廣告開跑</span>";
+  return "廣告花費";
+}
+function renderSpend(){
+  syncSetupInputs();
+  var model=computeWeeks();
+  currentWeeks=model;
+  $("spendTitle").innerHTML=spendTitleHtml();
+  var wrap=$("weeksWrap");
+  if(state.mapping.date<0||state.mapping.spend<0){
+    var need=[];
+    if(state.mapping.date<0) need.push("日期");
+    if(state.mapping.spend<0) need.push("花費");
+    wrap.innerHTML='<div class="empty-table">這份報表找不到「'+esc(need.join("、"))+
+      '」欄位，排不出每週花費表。請打開下方「進階分析」裡的欄位對應，手動選好欄位。</div>';
+    $("spendSub").textContent="";
+    $("spendSummary").textContent="";
+    $("spendNote").textContent="";
+    $("resetEditsBtn").classList.add("hidden");
+    return;
+  }
+  if(!model.hasData){
+    wrap.innerHTML='<div class="empty-table">日期或花費欄位讀不到有效數字，排不出每週花費表。請確認欄位對應，或換一份報表。</div>';
+    $("spendSub").textContent=""; $("spendSummary").textContent=""; $("spendNote").textContent="";
+    $("resetEditsBtn").classList.add("hidden");
+    return;
+  }
+  wrap.innerHTML=model.weeks.map(function(week,wi){
+    var sun=week.days[6].date;
+    var isLatest=wi===model.weeks.length-1;
+    var rows=week.days.map(function(day,i){
+      if(day.beforeStart){
+        return '<tr class="before-start"><td>'+fmtMD(day.date)+'</td><td>'+WEEKDAY_CHARS[i]+
+          '</td><td>—</td><td class="taxed">—</td></tr>';
+      }
+      var tag=day.edited?'<span class="day-tag edited">已修改</span>'
+        :(day.missing?'<span class="day-tag missing">無資料，補 0</span>':"");
+      return "<tr><td>"+fmtMD(day.date)+"</td><td>"+WEEKDAY_CHARS[i]+'</td>'+
+        '<td><span class="nt-prefix">NT$</span><input class="daily-input" type="number" step="1" inputmode="decimal" '+
+        'data-date="'+day.iso+'" value="'+esc(String(Math.round(day.value*100)/100))+'" '+
+        'aria-label="'+fmtMD(day.date)+' 單日廣告花費（未稅）">'+tag+"</td>"+
+        '<td class="taxed" data-taxed="'+day.iso+'">'+fmtNT(day.taxed)+"</td></tr>";
+    }).join("");
+    return '<div class="week-card'+(isLatest?" latest":"")+'">'+
+      '<table class="week-table"><thead>'+
+      '<tr class="week-range"><th colspan="3">'+fmtMD2(week.monday)+"–"+fmtMD2(sun)+
+      (isLatest?'<span class="latest-tag">最新一週</span>':"")+"</th>"+
+      '<th class="taxed">含稅＆服務費</th></tr>'+
+      "<tr><th>日期</th><th>星期</th><th>單日廣告花費</th><th class=\"taxed\">單日（服務費＋稅）</th></tr>"+
+      "</thead><tbody>"+rows+
+      '<tr class="sum-row"><td class="foot-label" colspan="2">週總結</td>'+
+      '<td data-week-total="'+wi+'"></td><td class="taxed" data-week-taxed="'+wi+'"></td></tr>'+
+      '<tr class="foot-row"><td class="foot-label" colspan="2">累至此週總花費</td>'+
+      '<td data-week-cum="'+wi+'"></td><td class="taxed" data-week-cum-taxed="'+wi+'"></td></tr>'+
+      '<tr class="foot-row"><td class="foot-label" colspan="2">總預算（未稅）</td>'+
+      '<td data-week-budget="'+wi+'"></td><td class="taxed"></td></tr>'+
+      '<tr class="remain-row"><td class="foot-label" colspan="2">剩餘預算</td>'+
+      '<td data-week-remain="'+wi+'"></td><td data-week-remain-note="'+wi+'">截至 '+fmtMD(sun)+"</td></tr>"+
+      "</tbody></table></div>";
+  }).join("");
+  updateSpendNumbers();
+}
+function updateSpendNumbers(){
+  var model=computeWeeks();
+  currentWeeks=model;
+  $("spendTitle").innerHTML=spendTitleHtml();
+  if(!model.hasData) return;
+  var start=dateFromIso(state.startDate);
+  var sub=[];
+  if(state.caseName) sub.push(state.caseName);
+  sub.push("資料 "+fmtDate(model.minDate)+" – "+fmtDate(model.maxDate)+"，共 "+model.weeks.length+" 週");
+  if(start&&start<model.minDate){
+    sub.push("廣告 "+fmtMD(start)+" 開跑；這份報表從 "+fmtMD(model.minDate)+" 起，累計只算報表內的日期");
+  }
+  $("spendSub").textContent=sub.join("　·　");
+  $("spendSummary").innerHTML=
+    "累計花費（未稅）<b>"+fmtNT(model.totalAll)+"</b>　含稅＆服務費 <b>"+fmtNT(model.taxedAll)+"</b>"+
+    (model.remain!=null?"　剩餘預算 <b>"+fmtNT(model.remain)+"</b>":"");
+  model.weeks.forEach(function(week,wi){
+    week.days.forEach(function(day){
+      var cell=document.querySelector('[data-taxed="'+day.iso+'"]');
+      if(cell) cell.textContent=fmtNT(day.taxed);
+    });
+    function set(sel,text){
+      var el=document.querySelector(sel);
+      if(el) el.textContent=text;
+    }
+    set('[data-week-total="'+wi+'"]',fmtNT(week.total));
+    set('[data-week-taxed="'+wi+'"]',fmtNT(week.taxedTotal));
+    set('[data-week-cum="'+wi+'"]',fmtNT(week.cum));
+    set('[data-week-cum-taxed="'+wi+'"]',fmtNT(week.cumTaxed));
+    set('[data-week-budget="'+wi+'"]',state.budget==null?"請先填總預算":fmtNT(state.budget));
+    var remainEl=document.querySelector('[data-week-remain="'+wi+'"]');
+    if(remainEl){
+      remainEl.textContent=week.remain==null?"—":fmtNT(week.remain);
+      remainEl.classList.toggle("over",week.remain!=null&&week.remain<0);
+    }
+  });
+  var notes=[];
+  notes.push("單日花費可以直接點數字修改，週總結、累計、剩餘預算和含稅＆服務費會立刻重算；同一天有多列資料會先自動加總。");
+  if(model.missingCount) notes.push('<span class="warn">有 '+model.missingCount+' 天沒有資料，已補 0 並標示「無資料」。</span>');
+  if(model.undatedCount) notes.push('<span class="warn">有 '+model.undatedCount+' 列花費讀不到日期（合計 '+fmtNT(model.undatedSpend)+'），沒有排進每週表。</span>');
+  if(state.budget==null) notes.push('<span class="warn">還沒填總預算（未稅），填了才會算剩餘預算。</span>');
+  if(model.remain!=null&&model.remain<0) notes.push('<span class="warn">累計花費已超過總預算 '+fmtNT(-model.remain)+'。</span>');
+  $("spendNote").innerHTML=notes.join(" ");
+  $("resetEditsBtn").classList.toggle("hidden",model.editCount===0);
+  $("resetEditsBtn").textContent="還原手動修改（"+model.editCount+" 天）";
+}
+function spendSheetRows(){
+  var model=currentWeeks||computeWeeks();
+  var start=dateFromIso(state.startDate);
+  var rows=[];
+  rows.push(["廣告花費"+(start?fmtMD(start)+"廣告開跑":"")+(state.caseName?"　"+state.caseName:"")]);
+  for(var i=0;i<model.weeks.length;i+=2){
+    var pair=[model.weeks[i],model.weeks[i+1]||null];
+    rows.push([]);
+    rows.push(pair.reduce(function(acc,w){
+      return acc.concat(w?[fmtMD2(w.monday)+"-"+fmtMD2(w.days[6].date),"",""]:["","",""]);
+    },[]).concat(pair.map(function(w){ return w?"含稅&服務費":""; })));
+    rows.push(pair.reduce(function(acc,w){
+      return acc.concat(w?["日期","星期","單日廣告花費"]:["","",""]);
+    },[]).concat(pair.map(function(w){
+      return w?fmtMD2(w.monday)+"-"+fmtMD2(w.days[6].date):"";
+    })));
+    rows.push(pair.reduce(function(acc,w){
+      return acc.concat(w?["","",""]:["","",""]);
+    },[]).concat(pair.map(function(w){ return w?"廣告花費/單日(服務費+稅)":""; })));
+    for(var d=0;d<7;d++){
+      var row=[];
+      pair.forEach(function(w){
+        if(!w){ row=row.concat(["","",""]); return; }
+        var day=w.days[d];
+        row=row.concat([fmtMD(day.date),WEEKDAY_CHARS[d],
+          day.beforeStart?"":Math.round(day.value*100)/100]);
+      });
+      pair.forEach(function(w){
+        row.push(w&&!w.days[d].beforeStart?w.days[d].taxed:"");
+      });
+      rows.push(row);
+    }
+    function foot(label,fn){
+      var row=[];
+      pair.forEach(function(w){ row=row.concat(w?[label,"",fn(w)]:["","",""]); });
+      return row;
+    }
+    var totalRow=foot("週總結",function(w){ return Math.round(w.total*100)/100; });
+    pair.forEach(function(w){ totalRow.push(w?w.taxedTotal:""); });
+    rows.push(totalRow);
+    rows.push(foot("累至此週總花費",function(w){ return Math.round(w.cum*100)/100; }));
+    rows.push(foot("總預算(未稅)",function(){ return state.budget==null?"":state.budget; }));
+    rows.push(foot("剩餘預算",function(w){ return w.remain==null?"":Math.round(w.remain*100)/100; }));
+  }
+  return rows;
+}
+function copyText(text,okMsg){
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(okMsg); }
+    catch(e){ showError("<b>複製失敗。</b>可以改用「下載 CSV」取得表格。"); }
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); },fallback);
+  }else fallback();
+}
+
+/* ---------- 素材表現 ---------- */
+function materialRangeDates(){
+  var from=dateFromIso(state.materialRange.from);
+  var to=dateFromIso(state.materialRange.to);
+  if(from&&to&&from>to){ var tmp=from; from=to; to=tmp; }
+  return {from:from,to:to};
+}
+/* PDF 素材表（廣告名稱表）是整段期間合計、沒有日期欄，依素材名稱加總 */
+function pdfMaterialGroups(){
+  var groups={},order=[];
+  if(!state.pdfMaterialTable) return {groups:groups,order:order,skipped:0};
+  var m=autoMap(state.pdfMaterialTable.headers);
+  var skipped=0;
+  state.pdfMaterialTable.rows.forEach(function(row){
+    if(isTotalRow(row)) return;
+    var name=m.material>=0?String(row[m.material]==null?"":row[m.material]).trim():"";
+    if(!name){ skipped++; return; }
+    if(!groups[name]){
+      groups[name]={name:name,impressions:0,clicks:0,hasImp:false,hasClick:false,rows:0};
+      order.push(name);
+    }
+    var g=groups[name];
+    g.rows++;
+    var imp=m.impressions>=0?parseNumber(row[m.impressions]):null;
+    var clk=m.clicks>=0?parseNumber(row[m.clicks]):null;
+    if(imp!=null){ g.impressions+=imp; g.hasImp=true; }
+    if(clk!=null){ g.clicks+=clk; g.hasClick=true; }
+  });
+  return {groups:groups,order:order,skipped:skipped,mapping:m};
+}
+function computeMaterials(){
+  var range=materialRangeDates();
+  var groups={};
+  if(state.pdfMaterialTable){
+    groups=pdfMaterialGroups().groups;
+  }else if(state.mapping.material>=0){
+    filteredRows().forEach(function(row){
+      var d=state.mapping.date>=0?parseDate(cellOf(row,"date")):null;
+      if(range.from||range.to){
+        if(!d) return;
+        if(range.from&&d<range.from) return;
+        if(range.to&&d>range.to) return;
+      }
+      var name=dimValue(row,"material");
+      if(!groups[name]) groups[name]={name:name,impressions:0,clicks:0,hasImp:false,hasClick:false,rows:0};
+      var g=groups[name];
+      g.rows++;
+      var imp=parseNumber(cellOf(row,"impressions"));
+      var clk=parseNumber(cellOf(row,"clicks"));
+      if(imp!=null){ g.impressions+=imp; g.hasImp=true; }
+      if(clk!=null){ g.clicks+=clk; g.hasClick=true; }
+    });
+  }
+  var rows=Object.keys(groups).map(function(k){
+    var g=groups[k];
+    g.ctr=(g.hasImp&&g.hasClick&&g.impressions!==0)?g.clicks/g.impressions:null;
+    return g;
+  });
+  var sort=state.materialSort;
+  rows.sort(function(a,b){
+    if(sort==="name") return a.name.localeCompare(b.name,"zh-Hant");
+    var va=sort==="ctr"?a.ctr:(sort==="clicks"?(a.hasClick?a.clicks:null):(a.hasImp?a.impressions:null));
+    var vb=sort==="ctr"?b.ctr:(sort==="clicks"?(b.hasClick?b.clicks:null):(b.hasImp?b.impressions:null));
+    if(va==null&&vb==null) return a.name.localeCompare(b.name,"zh-Hant");
+    if(va==null) return 1;
+    if(vb==null) return -1;
+    return vb-va;
+  });
+  var label;
+  if(range.from&&range.to) label=fmtMD(range.from)+"–"+fmtMD(range.to);
+  else if(state.dataMinDate&&state.dataMaxDate) label=fmtMD(state.dataMinDate)+"–"+fmtMD(state.dataMaxDate);
+  else label="全部日期";
+  return {rows:rows,label:label};
+}
+var currentMaterialNames=[];
+function renderMaterialControls(){
+  var preset=$("matPreset");
+  var opts=[["all","全部日期"],["last3","最近 3 天"],["last7","最近 7 天"]];
+  if(currentWeeks&&currentWeeks.weeks.length){
+    currentWeeks.weeks.forEach(function(w){
+      opts.push(["week:"+isoOf(w.monday),
+        fmtMD(w.monday)+"–"+fmtMD(w.days[6].date)+" 這一週"]);
+    });
+  }
+  opts.push(["custom","自訂日期"]);
+  preset.innerHTML=opts.map(function(o){
+    return '<option value="'+esc(o[0])+'"'+(o[0]===state.materialRange.preset?" selected":"")+">"+esc(o[1])+"</option>";
+  }).join("");
+  if(document.activeElement!==$("matFrom")) $("matFrom").value=state.materialRange.from;
+  if(document.activeElement!==$("matTo")) $("matTo").value=state.materialRange.to;
+  $("matSort").value=state.materialSort;
+}
+function renderMaterials(){
+  renderMaterialControls();
+  var grid=$("matGrid");
+  var fromPdf=!!state.pdfMaterialTable;
+  $("matPreset").disabled=fromPdf;
+  $("matFrom").disabled=fromPdf;
+  $("matTo").disabled=fromPdf;
+  $("matNote").textContent=fromPdf?
+    "素材來自 PDF 的廣告名稱表，是這一週的合計、沒有逐日拆分，所以日期區間不適用，期間以每日表的日期為準。點素材卡上方圖片區可以上傳截圖，截圖只在這台裝置顯示、不會保存。":
+    "點素材卡上方圖片區可以上傳截圖，也可以把圖片拖進去、或點選卡片後貼上。截圖只在這台裝置的瀏覽器裡顯示，不會上傳或保存；重新整理後就會消失。";
+  if(state.mapping.material<0&&!fromPdf){
+    grid.innerHTML='<div class="empty-table">這份報表找不到「廣告名稱／素材」欄位，排不出素材卡。請打開下方「進階分析」裡的欄位對應，手動選好欄位。</div>';
+    currentMaterialNames=[];
+    return;
+  }
+  var model=computeMaterials();
+  currentMaterialNames=model.rows.map(function(g){ return g.name; });
+  if(!model.rows.length){
+    grid.innerHTML='<div class="empty-table">這個日期區間沒有素材資料，請換一個區間。</div>';
+    return;
+  }
+  var missingNote=[];
+  var impCol=fromPdf?autoMap(state.pdfMaterialTable.headers).impressions:state.mapping.impressions;
+  var clkCol=fromPdf?autoMap(state.pdfMaterialTable.headers).clicks:state.mapping.clicks;
+  if(impCol<0) missingNote.push("曝光");
+  if(clkCol<0) missingNote.push("連結點擊");
+  grid.innerHTML=(missingNote.length?
+    '<div class="empty-table" style="grid-column:1/-1">這份報表缺少「'+esc(missingNote.join("、"))+
+    '」欄位，相關數字顯示「—」。請在下方「進階分析」的欄位對應確認。</div>':"")+
+    model.rows.map(function(g){
+      var img=state.materialImages[g.name];
+      var imgArea=img?
+        '<img src="'+img+'" alt="'+esc(g.name)+' 素材截圖">'+
+        '<span class="mat-img-actions">'+
+        '<button type="button" data-img-action="replace" data-material="'+esc(g.name)+'">更換</button>'+
+        '<button type="button" data-img-action="remove" data-material="'+esc(g.name)+'">移除</button></span>'
+        :'<span class="mat-placeholder"><span class="ph-name">'+esc(g.name)+'</span>'+
+        '<span class="ph-hint">尚無截圖<br>點這裡上傳，或把圖片拖進來／貼上</span></span>';
+      return '<article class="mat-card">'+
+        '<div class="mat-img" tabindex="0" role="button" data-material="'+esc(g.name)+
+        '" aria-label="上傳 '+esc(g.name)+' 的素材截圖">'+imgArea+"</div>"+
+        '<div class="mat-name" title="'+esc(g.name)+'">'+esc(g.name)+"</div>"+
+        '<table class="mat-table"><tbody>'+
+        '<tr><td class="k">日期</td><td class="v">'+esc(model.label)+"</td></tr>"+
+        '<tr><td class="k">曝光</td><td class="v">'+(g.hasImp?fmtInt(g.impressions):"—")+"</td></tr>"+
+        '<tr><td class="k">點擊</td><td class="v">'+(g.hasClick?fmtInt(g.clicks):"—")+"</td></tr>"+
+        '<tr class="ctr-row"><td class="k">CTR</td><td class="v">'+
+        (g.ctr==null?"—":(g.ctr*100).toFixed(2)+"%")+"</td></tr>"+
+        "</tbody></table></article>";
+    }).join("");
+}
+function setMaterialImage(name,file){
+  if(!name||!file) return false;
+  if(file.type&&file.type.indexOf("image/")!==0){
+    toast("這不是圖片檔，請選截圖圖片");
+    return false;
+  }
+  if(state.materialImages[name]){
+    try{ URL.revokeObjectURL(state.materialImages[name]); }catch(e){}
+  }
+  state.materialImages[name]=URL.createObjectURL(file);
+  return true;
+}
+/* ---------- 更新手填區：依試算表手填欄位產生可貼上的資料 ----------
+   沒有 Google 帳號授權，工具不能直接寫入試算表；這裡只產生
+   與手填區欄位完全對齊的資料，由使用者複製貼上，不假裝已寫入。 */
+var HANDFILL_DAILY_HEADERS=["日期","案子","花費（未稅）","業績","曝光","點擊","購買","備註"];
+var HANDFILL_MAT_HEADERS=["期間起","期間迄","案子","素材名稱","曝光","點擊","CTR","備註"];
+var currentHandfill=null;
+function parseSheetUrl(url){
+  var s=String(url||"").trim();
+  if(!s) return {status:"empty",openUrl:""};
+  var m=s.match(/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)/);
+  if(!m) return {status:"invalid",openUrl:""};
+  var gid=s.match(/[#?&]gid=(\d+)/);
+  return {status:"ok",id:m[1],
+    openUrl:"https://docs.google.com/spreadsheets/d/"+m[1]+"/edit"+(gid?"#gid="+gid[1]:"")};
+}
+function syncSheetUrlUi(){
+  var parsed=parseSheetUrl(state.sheetUrl);
+  ["sheetUrlInput","sheetUrlInput2"].forEach(function(id){
+    var el=$(id);
+    if(el&&document.activeElement!==el) el.value=state.sheetUrl;
+  });
+  ["openSheetBtnTop","openSheetBtn"].forEach(function(id){
+    var a=$(id);
+    if(!a) return;
+    if(parsed.status==="ok"){ a.href=parsed.openUrl; a.classList.remove("disabled"); }
+    else{ a.href="#"; a.classList.add("disabled"); }
+  });
+  var text,cls;
+  if(parsed.status==="ok"){
+    text="✓ 已辨識試算表網址，複製資料後按「開啟試算表」，到「手填區」空白列貼上。";
+    cls="sheet-url-status ok";
+  }else if(parsed.status==="invalid"){
+    text="這看起來不是 Google 試算表網址，請貼 docs.google.com/spreadsheets 開頭的連結。";
+    cls="sheet-url-status bad";
+  }else{
+    text="還沒貼網址也可以先整理和複製；貼上後就能從這裡直接開啟試算表。網址不會被保存，重新整理後要重新貼。";
+    cls="sheet-url-status";
+  }
+  ["sheetUrlStatusTop","sheetUrlStatus"].forEach(function(id){
+    var el=$(id);
+    if(el){ el.textContent=text; el.className=cls; }
+  });
+  return parsed;
+}
+function plainNum(v,decimals){
+  if(v==null||!isFinite(v)) return "";
+  var f=Math.pow(10,decimals||0);
+  return String(Math.round(v*f)/f);
+}
+function handfillModel(){
+  var caseName=(state.caseName||"").trim();
+  var warnings=[];
+  if(state.isSample) warnings.push("目前是範例資料，請勿貼進正式試算表；換成你的廣代 PDF 後再複製。");
+  if(!caseName) warnings.push("還沒填案子名稱：先在上面「確認案子與預算」填好，名稱要和試算表裡的案子一致，複製按鈕才會開啟。");
+  /* 每日：依日期加總（同一天多列先加總），花費套用每週表的手動修改 */
+  var dailyRows=[],dailyEmpty="",minDate=null,maxDate=null;
+  var totalSpend=0,totalRevenue=0,hasRevenue=false,editedDays=0;
+  if(state.mapping.date<0||state.mapping.spend<0){
+    dailyEmpty="這份資料沒有每日表（找不到日期或花費欄位），產生不出每日手填資料。請確認上傳的是含 Daily 每日表的章節 PDF。";
+  }else{
+    var byDate={};
+    filteredRows().forEach(function(row){
+      var d=parseDate(cellOf(row,"date"));
+      if(!d) return;
+      var iso=isoOf(d);
+      if(!byDate[iso]){
+        byDate[iso]={date:d,spend:0,hasSpend:false,revenue:0,hasRevenue:false,
+          impressions:0,hasImp:false,clicks:0,hasClick:false,purchases:0,hasPur:false};
+      }
+      var g=byDate[iso];
+      var spend=parseNumber(cellOf(row,"spend"));
+      if(spend!=null){ g.spend+=spend; g.hasSpend=true; }
+      var rev=parseNumber(cellOf(row,"revenue"));
+      if(rev!=null){ g.revenue+=rev; g.hasRevenue=true; }
+      var imp=parseNumber(cellOf(row,"impressions"));
+      if(imp!=null){ g.impressions+=imp; g.hasImp=true; }
+      var clk=parseNumber(cellOf(row,"clicks"));
+      if(clk!=null){ g.clicks+=clk; g.hasClick=true; }
+      var pur=parseNumber(cellOf(row,"purchases"));
+      if(pur!=null){ g.purchases+=pur; g.hasPur=true; }
+    });
+    var isos=Object.keys(byDate).sort();
+    isos.forEach(function(iso){
+      var g=byDate[iso];
+      var key=editKey(iso);
+      if(Object.prototype.hasOwnProperty.call(state.dailyEdits,key)){
+        g.spend=state.dailyEdits[key]; g.hasSpend=true; editedDays++;
+      }
+      if(!minDate||g.date<minDate) minDate=g.date;
+      if(!maxDate||g.date>maxDate) maxDate=g.date;
+      if(g.hasSpend) totalSpend+=g.spend;
+      if(g.hasRevenue){ totalRevenue+=g.revenue; hasRevenue=true; }
+      dailyRows.push([fmtDate(g.date),caseName,
+        g.hasSpend?plainNum(g.spend,2):"",
+        g.hasRevenue?plainNum(g.revenue,2):"",
+        g.hasImp?plainNum(g.impressions):"",
+        g.hasClick?plainNum(g.clicks):"",
+        g.hasPur?plainNum(g.purchases):"",""]);
+    });
+    if(!dailyRows.length) dailyEmpty="每日表的日期讀不到有效數字，產生不出每日手填資料，請回上一步檢查 PDF 讀取結果。";
+    if(minDate&&maxDate){
+      var spanDays=Math.round((maxDate-minDate)/86400000)+1;
+      var missing=[];
+      for(var d=new Date(minDate);d<=maxDate;d.setDate(d.getDate()+1)){
+        if(!byDate[isoOf(d)]) missing.push(fmtMD(d));
+      }
+      if(missing.length){
+        warnings.push("每日資料缺 "+missing.length+" 天（"+missing.slice(0,10).join("、")+
+          (missing.length>10?"…":"")+"），貼上後那幾天會是空白；若是 PDF 被切掉，請改篩一週重新下載。");
+      }
+      if(spanDays>7){
+        warnings.push("每日資料從 "+fmtDate(minDate)+" 到 "+fmtDate(maxDate)+"，共 "+spanDays+
+          " 天，超過一週。廣代 PDF 每日只顯示前 8 列，建議一週一份分開更新，避免缺日期或重複貼上。");
+      }else if(state.sourceKind==="pdf"&&dailyRows.length>=8){
+        warnings.push("每日表有 "+dailyRows.length+" 列，已達 PDF 顯示上限（前 8 列），請確認最後一列 "+fmtDate(maxDate)+" 是這週的最後一天。");
+      }
+    }
+    if(editedDays) warnings.push("有 "+editedDays+" 天花費是你在每週花費表手動改過的數字，手填資料會用改過的數字。");
+    if(state.mapping.revenue<0) warnings.push("這份資料找不到業績欄位（購買轉換值），每日手填的業績欄會空白。");
+    if(state.mapping.clicks<0) warnings.push("這份資料找不到連結點擊欄位，每日手填的點擊欄會空白。");
+  }
+  /* 素材：PDF 素材表依名稱加總；一般報表依素材名稱在期間內加總 */
+  var from=dateFromIso(state.handfillFrom)||state.dataMinDate||minDate;
+  var to=dateFromIso(state.handfillTo)||state.dataMaxDate||maxDate;
+  if(from&&to&&from>to){ var tmpD=from; from=to; to=tmpD; }
+  var matRows=[],matEmpty="",totalImp=0,totalClick=0,hasImp=false,hasClick=false;
+  var matGroups=null,matOrder=[];
+  if(state.pdfMaterialTable){
+    var pg=pdfMaterialGroups();
+    matGroups=pg.groups; matOrder=pg.order;
+    if(pg.skipped) warnings.push("素材表有 "+pg.skipped+" 列讀不到素材名稱，沒有放進素材手填資料，請回上一步檢查。");
+  }else if(state.mapping.material>=0){
+    matGroups={};
+    var skippedMat=0;
+    filteredRows().forEach(function(row){
+      var d=state.mapping.date>=0?parseDate(cellOf(row,"date")):null;
+      if(d&&from&&d<from) return;
+      if(d&&to&&d>to) return;
+      var name=dimValue(row,"material");
+      if(name==="（未標示）"){ skippedMat++; return; }
+      if(!matGroups[name]){
+        matGroups[name]={name:name,impressions:0,clicks:0,hasImp:false,hasClick:false,rows:0};
+        matOrder.push(name);
+      }
+      var g=matGroups[name];
+      g.rows++;
+      var imp=parseNumber(cellOf(row,"impressions"));
+      var clk=parseNumber(cellOf(row,"clicks"));
+      if(imp!=null){ g.impressions+=imp; g.hasImp=true; }
+      if(clk!=null){ g.clicks+=clk; g.hasClick=true; }
+    });
+    if(skippedMat) warnings.push("有 "+skippedMat+" 列沒有素材名稱（多半是每日合計列），沒有放進素材手填資料。");
+  }else{
+    matEmpty="這份資料沒有素材表（找不到廣告名稱欄位），產生不出素材手填資料。請確認上傳的章節 PDF 含廣告名稱表，或在進階分析的欄位對應手動選好素材欄位。";
+  }
+  if(matGroups){
+    matOrder.forEach(function(name){
+      var g=matGroups[name];
+      if(g.hasImp){ totalImp+=g.impressions; hasImp=true; }
+      if(g.hasClick){ totalClick+=g.clicks; hasClick=true; }
+      var ctr=(g.hasImp&&g.hasClick&&g.impressions!==0)?g.clicks/g.impressions:null;
+      matRows.push([from?fmtDate(from):"",to?fmtDate(to):"",caseName,g.name,
+        g.hasImp?plainNum(g.impressions):"",
+        g.hasClick?plainNum(g.clicks):"",
+        ctr==null?"":(ctr*100).toFixed(2)+"%",""]);
+    });
+    if(!matRows.length&&!matEmpty) matEmpty="這個期間沒有素材資料，請調整期間起訖。";
+  }
+  if(matRows.length&&(!from||!to)){
+    warnings.push("素材期間還沒填：請填期間起和期間迄（通常就是這一週的週一到週日），複製按鈕才會開啟。");
+  }
+  return {
+    caseName:caseName,warnings:warnings,
+    dailyRows:dailyRows,dailyEmpty:dailyEmpty,minDate:minDate,maxDate:maxDate,
+    totalSpend:totalSpend,totalRevenue:totalRevenue,hasRevenue:hasRevenue,
+    matRows:matRows,matEmpty:matEmpty,from:from,to:to,
+    totalImp:totalImp,totalClick:totalClick,hasImp:hasImp,hasClick:hasClick,
+    canCopyDaily:!!caseName&&dailyRows.length>0,
+    canCopyMat:!!caseName&&matRows.length>0&&!!from&&!!to
+  };
+}
+function handfillTableHtml(headers,rows,leftCols){
+  var head="<tr>"+headers.map(function(h,i){
+    return '<th'+(leftCols.indexOf(i)>=0?' class="left"':"")+">"+esc(h)+"</th>";
+  }).join("")+"</tr>";
+  var body=rows.map(function(r){
+    return "<tr>"+r.map(function(v,i){
+      return '<td'+(leftCols.indexOf(i)>=0?' class="left"':"")+">"+esc(v===""?"—":v)+"</td>";
+    }).join("")+"</tr>";
+  }).join("");
+  return '<div class="hf-table-wrap"><table class="hf-table"><thead>'+head+
+    "</thead><tbody>"+body+"</tbody></table></div>";
+}
+function renderHandfill(){
+  if(!$("handfillPanel")) return;
+  syncSheetUrlUi();
+  if(!state.handfillFrom&&state.dataMinDate) state.handfillFrom=isoOf(state.dataMinDate);
+  if(!state.handfillTo&&state.dataMaxDate) state.handfillTo=isoOf(state.dataMaxDate);
+  if(document.activeElement!==$("hfFrom")) $("hfFrom").value=state.handfillFrom;
+  if(document.activeElement!==$("hfTo")) $("hfTo").value=state.handfillTo;
+  var model=handfillModel();
+  currentHandfill=model;
+  var warn=$("hfWarnings");
+  if(model.warnings.length){
+    warn.className="pdf-warn";
+    warn.innerHTML="<b>貼上前請確認：</b><ul>"+model.warnings.map(function(w){
+      return "<li>"+esc(w)+"</li>";
+    }).join("")+"</ul>";
+  }else{
+    warn.className="pdf-warn hidden";
+    warn.innerHTML="";
+  }
+  $("hfDailyMeta").innerHTML=model.dailyRows.length?
+    "共 <b>"+model.dailyRows.length+"</b> 列（"+fmtDate(model.minDate)+" – "+fmtDate(model.maxDate)+
+    "）・案子 <b>"+esc(model.caseName||"未填")+"</b>・花費合計 <b>"+fmtNT(model.totalSpend)+"</b>"+
+    (model.hasRevenue?"・業績合計 <b>"+fmtNT(model.totalRevenue)+"</b>":"")+
+    "。複製內容不含標題列，直接貼在每日區空白列第一欄。":"";
+  $("hfDailyWrap").innerHTML=model.dailyRows.length?
+    handfillTableHtml(HANDFILL_DAILY_HEADERS,model.dailyRows,[1]):
+    '<div class="hf-empty">'+esc(model.dailyEmpty||"目前沒有每日資料。")+"</div>";
+  $("hfMatMeta").innerHTML=model.matRows.length?
+    "共 <b>"+model.matRows.length+"</b> 支素材（"+(model.from?fmtDate(model.from):"未填")+" – "+
+    (model.to?fmtDate(model.to):"未填")+"）・案子 <b>"+esc(model.caseName||"未填")+"</b>"+
+    (model.hasImp?"・曝光合計 <b>"+fmtInt(model.totalImp)+"</b>":"")+
+    (model.hasClick?"・點擊合計 <b>"+fmtInt(model.totalClick)+"</b>":"")+
+    "。複製內容不含標題列，直接貼在素材區空白列第一欄。":"";
+  $("hfMatWrap").innerHTML=model.matRows.length?
+    handfillTableHtml(HANDFILL_MAT_HEADERS,model.matRows,[2,3]):
+    '<div class="hf-empty">'+esc(model.matEmpty||"目前沒有素材資料。")+"</div>";
+  var copyDaily=$("copyDailyBtn"),copyMat=$("copyMatHandfillBtn");
+  copyDaily.disabled=!model.canCopyDaily;
+  copyMat.disabled=!model.canCopyMat;
+  $("downloadDailyBtn").disabled=!model.dailyRows.length;
+  $("downloadMatHandfillBtn").disabled=!model.matRows.length;
+  copyDaily.textContent=state.copiedDaily?
+    "✓ 已複製每日資料（再按一次重新複製）":"複製每日手填資料（"+model.dailyRows.length+" 列）";
+  copyDaily.classList.toggle("copied",state.copiedDaily);
+  copyMat.textContent=state.copiedMat?
+    "✓ 已複製素材資料（再按一次重新複製）":"複製素材手填資料（"+model.matRows.length+" 列）";
+  copyMat.classList.toggle("copied",state.copiedMat);
+}
+function handfillTsv(rows){
+  return rows.map(function(r){
+    return r.map(function(v){ return String(v==null?"":v).replace(/[\t\r\n]+/g," "); }).join("\t");
+  }).join("\n");
+}
+function setMainTab(tab){
+  state.mainTab=tab;
+  $("mainTabSpend").classList.toggle("on",tab==="spend");
+  $("mainTabMaterials").classList.toggle("on",tab==="materials");
+  $("mainTabHandfill").classList.toggle("on",tab==="handfill");
+  $("mainTabSpend").setAttribute("aria-selected",String(tab==="spend"));
+  $("mainTabMaterials").setAttribute("aria-selected",String(tab==="materials"));
+  $("mainTabHandfill").setAttribute("aria-selected",String(tab==="handfill"));
+  $("spendPanel").classList.toggle("hidden",tab!=="spend");
+  $("materialsPanel").classList.toggle("hidden",tab!=="materials");
+  $("handfillPanel").classList.toggle("hidden",tab!=="handfill");
+  if(tab==="handfill") renderHandfill();
+}
+function applyMaterialPreset(preset){
+  state.materialRange.preset=preset;
+  var max=state.dataMaxDate,min=state.dataMinDate;
+  if(preset==="all"){
+    state.materialRange.from=min?isoOf(min):"";
+    state.materialRange.to=max?isoOf(max):"";
+  }else if(preset==="last3"&&max){
+    var f=new Date(max); f.setDate(f.getDate()-2);
+    if(min&&f<min) f=new Date(min);
+    state.materialRange.from=isoOf(f); state.materialRange.to=isoOf(max);
+  }else if(preset==="last7"&&max){
+    var f7=new Date(max); f7.setDate(f7.getDate()-6);
+    if(min&&f7<min) f7=new Date(min);
+    state.materialRange.from=isoOf(f7); state.materialRange.to=isoOf(max);
+  }else if(preset.indexOf("week:")===0){
+    var mon=dateFromIso(preset.slice(5));
+    if(mon){
+      var sun=new Date(mon); sun.setDate(sun.getDate()+6);
+      state.materialRange.from=isoOf(mon); state.materialRange.to=isoOf(sun);
+    }
+  }
+  renderMaterials();
+}
+var pendingImageMaterial="";
+function initCaseUi(){
+  $("caseNameInput").addEventListener("input",function(){
+    state.caseName=this.value; state.caseNameManual=true;
+    state.copiedDaily=false; state.copiedMat=false;
+    updateSpendNumbers();
+    renderHandfill();
+  });
+  $("startDateInput").addEventListener("input",function(){
+    state.startDate=this.value; state.startManual=true;
+    $("spendTitle").innerHTML=spendTitleHtml();
+  });
+  $("startDateInput").addEventListener("change",function(){
+    state.startDate=this.value; state.startManual=true;
+    renderSpend();
+  });
+  $("budgetInput").addEventListener("input",function(){
+    var v=parseNumber(this.value);
+    state.budget=v==null?null:v;
+    updateSpendNumbers();
+  });
+  $("serviceRateInput").addEventListener("input",function(){
+    var v=parseNumber(this.value);
+    state.serviceRate=v==null?0:v;
+    syncSetupInputs(); updateSpendNumbers();
+  });
+  $("taxRateInput").addEventListener("input",function(){
+    var v=parseNumber(this.value);
+    state.taxRate=v==null?0:v;
+    syncSetupInputs(); updateSpendNumbers();
+  });
+  $("mainTabSpend").addEventListener("click",function(){ setMainTab("spend"); });
+  $("mainTabMaterials").addEventListener("click",function(){ setMainTab("materials"); });
+  $("mainTabHandfill").addEventListener("click",function(){ setMainTab("handfill"); });
+  ["sheetUrlInput","sheetUrlInput2"].forEach(function(id){
+    $(id).addEventListener("input",function(){
+      state.sheetUrl=this.value;
+      syncSheetUrlUi();
+    });
+  });
+  $("hfFrom").addEventListener("change",function(){
+    state.handfillFrom=this.value; state.copiedMat=false; renderHandfill();
+  });
+  $("hfTo").addEventListener("change",function(){
+    state.handfillTo=this.value; state.copiedMat=false; renderHandfill();
+  });
+  $("copyDailyBtn").addEventListener("click",function(){
+    var model=currentHandfill||handfillModel();
+    if(!model.canCopyDaily) return;
+    copyText(handfillTsv(model.dailyRows),
+      "每日手填資料已複製（"+model.dailyRows.length+" 列），到手填區每日空白列貼上");
+    state.copiedDaily=true; renderHandfill();
+  });
+  $("copyMatHandfillBtn").addEventListener("click",function(){
+    var model=currentHandfill||handfillModel();
+    if(!model.canCopyMat) return;
+    copyText(handfillTsv(model.matRows),
+      "素材手填資料已複製（"+model.matRows.length+" 列），到手填區素材空白列貼上");
+    state.copiedMat=true; renderHandfill();
+  });
+  $("downloadDailyBtn").addEventListener("click",function(){
+    var model=currentHandfill||handfillModel();
+    if(!model.dailyRows.length) return;
+    var base=(model.caseName||"廣告報表").trim();
+    var csv=[HANDFILL_DAILY_HEADERS].concat(model.dailyRows)
+      .map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+    downloadText(base+"_每日手填.csv",csv);
+    toast("每日手填 CSV 已下載（含標題列）");
+  });
+  $("downloadMatHandfillBtn").addEventListener("click",function(){
+    var model=currentHandfill||handfillModel();
+    if(!model.matRows.length) return;
+    var base=(model.caseName||"廣告報表").trim();
+    var csv=[HANDFILL_MAT_HEADERS].concat(model.matRows)
+      .map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+    downloadText(base+"_素材手填.csv",csv);
+    toast("素材手填 CSV 已下載（含標題列）");
+  });
+  $("weeksWrap").addEventListener("input",function(e){
+    if(!e.target.classList||!e.target.classList.contains("daily-input")) return;
+    var iso=e.target.getAttribute("data-date");
+    var v=parseNumber(e.target.value);
+    state.dailyEdits[editKey(iso)]=v==null?0:v;
+    updateSpendNumbers();
+  });
+  $("weeksWrap").addEventListener("change",function(e){
+    if(!e.target.classList||!e.target.classList.contains("daily-input")) return;
+    state.copiedDaily=false;
+    renderSpend();
+    renderHandfill();
+  });
+  $("resetEditsBtn").addEventListener("click",function(){
+    Object.keys(state.dailyEdits).forEach(function(k){
+      if(k.indexOf(state.campaignFilter+"|")===0) delete state.dailyEdits[k];
+    });
+    renderSpend();
+    toast("已還原成報表原始數字");
+  });
+  $("copySpendBtn").addEventListener("click",function(){
+    var text=spendSheetRows().map(function(r){ return r.join("\t"); }).join("\n");
+    copyText(text,"已複製，貼到試算表即可");
+  });
+  $("downloadSpendBtn").addEventListener("click",function(){
+    var base=(state.caseName||state.fileName.replace(/\.[^.]+$/,"")||"廣告花費").trim();
+    var csv=spendSheetRows().map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+    downloadText(base+"_每週花費.csv",csv);
+    toast("每週花費表已下載");
+  });
+  $("matPreset").addEventListener("change",function(){ applyMaterialPreset(this.value); });
+  $("matFrom").addEventListener("change",function(){
+    state.materialRange.from=this.value;
+    state.materialRange.preset="custom";
+    renderMaterials();
+  });
+  $("matTo").addEventListener("change",function(){
+    state.materialRange.to=this.value;
+    state.materialRange.preset="custom";
+    renderMaterials();
+  });
+  $("matSort").addEventListener("change",function(){
+    state.materialSort=this.value;
+    renderMaterials();
+  });
+  $("bulkImageBtn").addEventListener("click",function(){ $("bulkImageInput").click(); });
+  $("bulkImageInput").addEventListener("change",function(){
+    var files=Array.prototype.slice.call(this.files||[]);
+    this.value="";
+    if(!files.length) return;
+    if(!currentMaterialNames.length){ toast("目前沒有素材卡可以配圖"); return; }
+    var assigned=0;
+    files.forEach(function(file,i){
+      if(i<currentMaterialNames.length&&setMaterialImage(currentMaterialNames[i],file)) assigned++;
+    });
+    renderMaterials();
+    toast("已依序配上 "+assigned+" 張截圖"+
+      (files.length>currentMaterialNames.length?"，多出的 "+(files.length-currentMaterialNames.length)+" 張沒有對應素材卡":""));
+  });
+  $("matImageInput").addEventListener("change",function(){
+    var file=this.files&&this.files[0];
+    this.value="";
+    if(file&&pendingImageMaterial&&setMaterialImage(pendingImageMaterial,file)){
+      renderMaterials();
+      toast("截圖已放上素材卡");
+    }
+    pendingImageMaterial="";
+  });
+  var grid=$("matGrid");
+  grid.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-img-action]"):null;
+    if(btn){
+      e.stopPropagation();
+      var name=btn.getAttribute("data-material");
+      if(btn.getAttribute("data-img-action")==="remove"){
+        if(state.materialImages[name]){
+          try{ URL.revokeObjectURL(state.materialImages[name]); }catch(err){}
+          delete state.materialImages[name];
+        }
+        renderMaterials();
+        toast("已移除截圖");
+      }else{
+        pendingImageMaterial=name;
+        $("matImageInput").click();
+      }
+      return;
+    }
+    var area=e.target.closest?e.target.closest(".mat-img"):null;
+    if(area){
+      pendingImageMaterial=area.getAttribute("data-material");
+      $("matImageInput").click();
+    }
+  });
+  grid.addEventListener("keydown",function(e){
+    var area=e.target.closest?e.target.closest(".mat-img"):null;
+    if(area&&(e.key==="Enter"||e.key===" ")){
+      e.preventDefault();
+      pendingImageMaterial=area.getAttribute("data-material");
+      $("matImageInput").click();
+    }
+  });
+  grid.addEventListener("dragover",function(e){
+    var area=e.target.closest?e.target.closest(".mat-img"):null;
+    if(!area) return;
+    e.preventDefault();
+    area.classList.add("over");
+  });
+  grid.addEventListener("dragleave",function(e){
+    var area=e.target.closest?e.target.closest(".mat-img"):null;
+    if(area) area.classList.remove("over");
+  });
+  grid.addEventListener("drop",function(e){
+    var area=e.target.closest?e.target.closest(".mat-img"):null;
+    if(!area) return;
+    e.preventDefault();
+    area.classList.remove("over");
+    var file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+    if(file&&setMaterialImage(area.getAttribute("data-material"),file)){
+      renderMaterials();
+      toast("截圖已放上素材卡");
+    }
+  });
+  grid.addEventListener("paste",function(e){
+    var area=e.target.closest?e.target.closest(".mat-img"):null;
+    if(!area||!e.clipboardData) return;
+    var items=e.clipboardData.files;
+    if(items&&items[0]){
+      e.preventDefault();
+      if(setMaterialImage(area.getAttribute("data-material"),items[0])){
+        renderMaterials();
+        toast("截圖已貼上素材卡");
+      }
+    }
+  });
+  $("copyMatBtn").addEventListener("click",function(){
+    var model=computeMaterials();
+    var lines=[["素材","日期","曝光","點擊","CTR"].join("\t")];
+    model.rows.forEach(function(g){
+      lines.push([g.name,model.label,
+        g.hasImp?Math.round(g.impressions):"",
+        g.hasClick?Math.round(g.clicks):"",
+        g.ctr==null?"":(g.ctr*100).toFixed(2)+"%"].join("\t"));
+    });
+    copyText(lines.join("\n"),"素材數據已複製，貼到試算表即可");
+  });
+}
+
+
+/* ---------- 事件 ---------- */
+function init(){
+  initCaseUi();
+  syncSheetUrlUi();
+  var drop=$("dropZone"),input=$("fileInput");
+  $("pickBtn").addEventListener("click",function(){ input.click(); });
+  input.addEventListener("change",function(){
+    if(input.files&&input.files[0]) handleFile(input.files[0]);
+    input.value="";
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop",function(e){
+    var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+    if(f) handleFile(f);
+  });
+  document.addEventListener("dragover",function(e){ e.preventDefault(); });
+  document.addEventListener("drop",function(e){ e.preventDefault(); });
+
+  $("sampleBtn").addEventListener("click",function(){
+    loadData("範例資料（試操作用）",{"範例報表":sampleData()},true);
+    toast("已載入範例資料，換成你的報表即可");
+  });
+  $("templateBtn").addEventListener("click",function(){
+    downloadText("廣告報表欄位範本.csv",
+      "日期,廣告活動名稱,廣告組合名稱,廣告名稱,版位,花費金額,曝光次數,觸及人數,連結點擊次數,加入購物車,購買,購買價值");
+    toast("範本已下載");
+  });
+  $("pasteBtn").addEventListener("click",function(){
+    var text=$("pasteArea").value.trim();
+    if(!text){ showError("<b>還沒有貼上資料。</b>請先把含欄位標題的表格貼進來。"); return; }
+    var rows=parseDelimited(text);
+    if(rows.length<2){ showError("<b>貼上的資料太少。</b>需要至少一列欄位標題加一列資料。"); return; }
+    loadData("貼上的資料",{"貼上資料":rows},false);
+  });
+  $("clearBtn").addEventListener("click",function(){
+    state.sheets={}; state.rows=[]; state.headers=[]; state.fileName=""; state.isSample=false;
+    state.sourceKind=""; state.sourceDetail="";
+    resetCaseForNewData();
+    cancelPdfJob(true);
+    hidePdfPreview();
+    currentResult=null;
+    $("fileBar").classList.remove("show");
+    $("results").classList.add("hidden");
+    $("pasteArea").value="";
+    clearError();
+    $("step1").classList.add("on"); $("step2").classList.remove("on"); $("step3").classList.remove("on");
+    window.scrollTo({top:0,behavior:"smooth"});
+    toast("已清除，資料沒有被保存");
+  });
+  $("pdfJobCancelBtn").addEventListener("click",function(){ cancelPdfJob(false); });
+  $("pdfContinueBtn").addEventListener("click",function(){
+    var job=state.pdfJob;
+    if(job&&job.phase==="warn") startPdfScan(job);
+  });
+  $("pdfParseBtn").addEventListener("click",function(){ parseSelectedPdfPages(); });
+  $("pdfSelectAllBtn").addEventListener("click",function(){
+    var job=state.pdfJob;
+    if(!job||job.phase!=="select") return;
+    job.pages.forEach(function(p){ if(p.hasTable) p.selected=true; });
+    renderPdfJob();
+  });
+  $("pdfSelectNoneBtn").addEventListener("click",function(){
+    var job=state.pdfJob;
+    if(!job||job.phase!=="select") return;
+    job.pages.forEach(function(p){ p.selected=false; });
+    renderPdfJob();
+  });
+  $("pdfPageList").addEventListener("change",function(e){
+    var job=state.pdfJob;
+    if(!job||job.phase!=="select"||!e.target.getAttribute) return;
+    var pageNum=parseInt(e.target.getAttribute("data-page"),10);
+    job.pages.forEach(function(p){
+      if(p.page===pageNum) p.selected=!!e.target.checked;
+    });
+    job.notice="";
+    $("pdfJobWarn").className="pdf-warn hidden";
+    updatePdfSelectionUi(job);
+  });
+  $("pdfTableSelect").addEventListener("change",function(){
+    if(!state.pdf) return;
+    state.pdf.selected=parseInt(this.value,10);
+    renderPdfPreviewMeta(); renderPdfGrid();
+  });
+  $("pdfGridWrap").addEventListener("input",function(e){
+    var table=pdfCurrentTable();
+    if(!table||!e.target.getAttribute) return;
+    var r=e.target.getAttribute("data-r"),c=e.target.getAttribute("data-c");
+    if(r!=null&&c!=null&&table.rows[+r]) table.rows[+r][+c]=e.target.value;
+  });
+  $("pdfGridWrap").addEventListener("change",function(e){
+    var table=pdfCurrentTable();
+    if(!table||!e.target.getAttribute) return;
+    var head=e.target.getAttribute("data-head");
+    if(head!=null){
+      table.headers[+head]=e.target.value.trim()||("欄位 "+(+head+1));
+      renderPdfPreviewMeta(); renderPdfGrid();
+      return;
+    }
+    renderPdfPreviewMeta();
+  });
+  $("pdfGridWrap").addEventListener("click",function(e){
+    var table=pdfCurrentTable();
+    if(!table||!e.target.getAttribute) return;
+    var del=e.target.getAttribute("data-del");
+    if(del!=null){
+      table.rows.splice(+del,1);
+      renderPdfPreviewMeta(); renderPdfGrid();
+      toast("已刪除該列");
+    }
+  });
+  $("pdfCancelBtn").addEventListener("click",function(){
+    hidePdfPreview();
+    clearError();
+    var job=state.pdfJob;
+    if(job&&job.pages.length){
+      job.phase="select";
+      job.notice="";
+      renderPdfJob();
+      $("pdfJob").scrollIntoView({behavior:"smooth",block:"start"});
+      toast("已返回頁面選擇，可改勾其他頁");
+      return;
+    }
+    if(currentResult){
+      $("step1").classList.remove("on"); $("step2").classList.add("on"); $("step3").classList.add("on");
+    }else{
+      $("step1").classList.add("on"); $("step2").classList.remove("on"); $("step3").classList.remove("on");
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+    toast("已取消，PDF 資料沒有被保存");
+  });
+  $("pdfConfirmBtn").addEventListener("click",function(){
+    var table=pdfCurrentTable();
+    if(!table||!state.pdf) return;
+    var pair=findPdfPair(state.pdf.tables,state.pdf.selected);
+    /* 同頁有每日表＋素材表時，以每日表為主資料（花費、總覽都算它），
+       素材表另外保存給素材卡與素材手填資料，兩張不加總、不重複計算。 */
+    var primary=pair?pair.daily:table;
+    var rows=primary.rows.filter(function(row){
+      return row.some(function(v){ return String(v==null?"":v).trim()!==""; });
+    });
+    if(!rows.length){
+      showError("<b>目前這張表沒有資料列。</b>請換一張表，或改下載 CSV／Excel（.xlsx）再上傳。");
+      return;
+    }
+    var fileName=state.pdf.fileName;
+    var detail="第 "+primary.pages.join("、")+" 頁"+(primary.label?"・"+primary.label:"")+
+      (pair?"・每日表＋素材表":"");
+    var data=[primary.headers.slice()].concat(rows.map(function(r){ return r.slice(); }));
+    var materialSnapshot=pair?{
+      headers:pair.material.headers.slice(),
+      rows:pair.material.rows.filter(function(row){
+        return row.some(function(v){ return String(v==null?"":v).trim()!==""; });
+      }).map(function(r){ return r.slice(); }),
+      pages:pair.material.pages.slice(),label:pair.material.label||""
+    }:null;
+    loadData(fileName,{"PDF 讀到的表格":data},false,"pdf",detail);
+    if(materialSnapshot){
+      state.pdfMaterialTable=materialSnapshot;
+      renderAll();
+      setMainTab("handfill");
+      toast("每日表＋素材表已整理好，到「更新手填區」複製貼上");
+    }else{
+      toast("已用確認過的 PDF 資料整理");
+    }
+  });
+  $("sheetSelect").addEventListener("change",function(){ resetCaseForNewData(); loadSheet(this.value); });
+  $("campaignSelect").addEventListener("change",function(){
+    state.campaignFilter=this.value;
+    if(!state.caseNameManual&&this.value!=="__ALL__") state.caseName=this.value;
+    renderAll();
+  });
+  $("tableSearch").addEventListener("input",function(){
+    state.search=this.value;
+    if(currentResult) renderTable(currentResult);
+  });
+  $("downloadBtn").addEventListener("click",function(){
+    if(!currentResult) return;
+    var base=state.isSample?"範例資料":state.fileName.replace(/\.[^.]+$/,"");
+    downloadText(base+"_整理結果.csv",buildCsv(currentResult));
+    toast("整理結果已下載");
+  });
+  $("copyBtn").addEventListener("click",async function(){
+    if(!currentResult) return;
+    var text=buildSummary(currentResult);
+    try{
+      await navigator.clipboard.writeText(text);
+      toast("摘要已複製");
+    }catch(e){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("摘要已複製"); }
+      catch(e2){ showError("<b>複製失敗。</b>可以改用「下載整理結果」取得完整表格。"); }
+      ta.remove();
+    }
+  });
+  var toTop=$("toTop");
+  window.addEventListener("scroll",function(){
+    toTop.classList.toggle("show",window.scrollY>600);
+  },{passive:true});
+  toTop.addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
